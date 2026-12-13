@@ -1,0 +1,623 @@
+import type {
+  AppointmentConfirmation,
+  AppointmentFormData,
+  AppointmentReason,
+  CartItem,
+  CatalogFilters,
+  CheckoutFormData,
+  Language,
+  LensChoice,
+  LensOptionMeta,
+  OrderConfirmation,
+  PaymentMethod,
+  PrescriptionLensType,
+  Product,
+} from '../types/store';
+
+export const WHATSAPP_NUMBER_INTL = '212708034927';
+export const STORE_PHONE_LOCAL = '0708034927';
+export const GOOGLE_MAPS_URL = 'https://maps.app.goo.gl/1iL2hkqjuMTiMCqC7';
+export const INSTAGRAM_URL = 'https://www.instagram.com/bendoubaj_optic/';
+export const FACEBOOK_URL = 'https://web.facebook.com/bendoubaj.optic/?_rdc=1&_rdr#';
+
+export const FREE_DELIVERY_THRESHOLD_DH = 500;
+export const COD_DELIVERY_FEE_DH = 35;
+
+export const NON_PRESCRIPTION_BLUE_LIGHT_PRICE_DH = 220;
+
+export const PRESCRIPTION_LENS_OPTIONS: LensOptionMeta[] = [
+  {
+    id: 'single_vision',
+    priceDh: 350,
+    label: {
+      fr: 'Verres Unifocaux HD',
+      ar: 'عدسات أحادية البؤرة HD',
+      en: 'HD Single-Vision Lenses',
+    },
+    description: {
+      fr: 'Correction vision de loin ou de près, traitement anti-reflets & anti-rayures inclus.',
+      ar: 'تصحيح الرؤية البعيدة أو القريبة مع طبقة مضادة للانعكاس والخدوش.',
+      en: 'Distance or reading correction with anti-reflective and scratch-resistant coating.',
+    },
+  },
+  {
+    id: 'thinned',
+    priceDh: 590,
+    label: {
+      fr: 'Verres Amincis (Indice 1.67)',
+      ar: 'عدسات رقيقة وخفيفة (1.67)',
+      en: 'High-Index Thinned Lenses (1.67)',
+    },
+    description: {
+      fr: 'Jusqu’à 35 % plus fins et légers, idéaux pour les corrections moyennes à fortes.',
+      ar: 'أرق وأخف بنسبة تصل إلى 35%، مثالية للتصحيحات المتوسطة والقوية.',
+      en: 'Up to 35% thinner and lighter, tailored for medium to strong prescriptions.',
+    },
+  },
+  {
+    id: 'photochromic',
+    priceDh: 780,
+    label: {
+      fr: 'Verres Photochromiques (Transitions)',
+      ar: 'عدسات متغيرة اللون تلقائياً',
+      en: 'Photochromic Light-Adaptive Lenses',
+    },
+    description: {
+      fr: 'Clairs à l’intérieur, teintés automatiquement au soleil avec filtre UV400.',
+      ar: 'شفافة في الداخل وتتحول إلى شمسية تلقائياً في الخارج مع حماية UV400.',
+      en: 'Clear indoors and darken seamlessly in sunlight with full UV400 protection.',
+    },
+  },
+  {
+    id: 'prescription_sun',
+    priceDh: 620,
+    label: {
+      fr: 'Verres Solaires Correcteurs',
+      ar: 'عدسات شمسية طبية',
+      en: 'Prescription Sun Lenses',
+    },
+    description: {
+      fr: 'Teinte solaire polarisée catégorie 3 avec votre correction optique sur-mesure.',
+      ar: 'حماية شمسية مستقطبة من الفئة 3 مع تصحيحك الطبي بدقة.',
+      en: 'Category 3 polarized sun tint tailored precisely to your prescription.',
+    },
+  },
+  {
+    id: 'progressive',
+    priceDh: 1150,
+    label: {
+      fr: 'Verres Progressifs Sur-Mesure',
+      ar: 'عدسات متدرجة مخصصة',
+      en: 'Custom Progressive Lenses',
+    },
+    description: {
+      fr: 'Vision nette de loin, intermédiaire et de près en une seule paire fluide.',
+      ar: 'رؤية واضحة للبعيد والمتوسط والقريب في نظارة واحدة بكل راحة.',
+      en: 'Seamless clarity across far, intermediate, and reading distances.',
+    },
+  },
+];
+
+export function getLensAddonPriceDh(
+  lensChoice: LensChoice,
+  prescriptionLensType?: PrescriptionLensType
+): number {
+  if (lensChoice === 'frame_only') return 0;
+  if (lensChoice === 'non_prescription_blue') return NON_PRESCRIPTION_BLUE_LIGHT_PRICE_DH;
+  const found = PRESCRIPTION_LENS_OPTIONS.find((opt) => opt.id === prescriptionLensType);
+  return found ? found.priceDh : PRESCRIPTION_LENS_OPTIONS[0].priceDh;
+}
+
+export function calculateConfiguredUnitPrice(
+  basePriceDh: number,
+  lensChoice: LensChoice,
+  prescriptionLensType?: PrescriptionLensType
+): { basePriceDh: number; lensPriceDh: number; unitPriceDh: number } {
+  const lensPriceDh = getLensAddonPriceDh(lensChoice, prescriptionLensType);
+  return {
+    basePriceDh,
+    lensPriceDh,
+    unitPriceDh: basePriceDh + lensPriceDh,
+  };
+}
+
+export function calculateCartTotals(
+  items: CartItem[],
+  paymentMethod: PaymentMethod = 'cod'
+): {
+  itemCount: number;
+  subtotalDh: number;
+  deliveryFeeDh: number;
+  totalDh: number;
+  freeDeliveryRemainingDh: number;
+} {
+  const itemCount = items.reduce((acc, item) => acc + item.quantity, 0);
+  const subtotalDh = items.reduce((acc, item) => acc + item.unitPriceDh * item.quantity, 0);
+
+  if (itemCount === 0) {
+    return {
+      itemCount: 0,
+      subtotalDh: 0,
+      deliveryFeeDh: 0,
+      totalDh: 0,
+      freeDeliveryRemainingDh: FREE_DELIVERY_THRESHOLD_DH,
+    };
+  }
+
+  const deliveryFeeDh =
+    paymentMethod === 'store_pickup' || subtotalDh >= FREE_DELIVERY_THRESHOLD_DH
+      ? 0
+      : COD_DELIVERY_FEE_DH;
+
+  const freeDeliveryRemainingDh = Math.max(0, FREE_DELIVERY_THRESHOLD_DH - subtotalDh);
+
+  return {
+    itemCount,
+    subtotalDh,
+    deliveryFeeDh,
+    totalDh: subtotalDh + deliveryFeeDh,
+    freeDeliveryRemainingDh,
+  };
+}
+
+export function filterProducts(products: Product[], filters: CatalogFilters): Product[] {
+  const query = filters.searchQuery.trim().toLowerCase();
+
+  return products.filter((product) => {
+    if (filters.category !== 'all' && product.category !== filters.category) {
+      return false;
+    }
+    if (filters.gender !== 'all' && product.gender !== filters.gender) {
+      return false;
+    }
+    if (filters.shape !== 'all' && product.shape !== filters.shape) {
+      return false;
+    }
+    if (
+      filters.colorId !== 'all' &&
+      !product.colors.some((color) => color.id === filters.colorId)
+    ) {
+      return false;
+    }
+    if (product.priceDh > filters.maxPriceDh) {
+      return false;
+    }
+    if (query.length > 0) {
+      const searchable = [
+        product.name.fr,
+        product.name.ar,
+        product.name.en,
+        product.subtitle.fr,
+        product.subtitle.ar,
+        product.subtitle.en,
+        product.description.fr,
+        product.description.ar,
+        product.description.en,
+        product.sku,
+        ...product.colors.flatMap((c) => [c.name.fr, c.name.ar, c.name.en]),
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!searchable.includes(query)) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
+export interface DayAvailability {
+  dateIso: string;
+  dayOfWeek: number; // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+  isClosed: boolean;
+  morningSlots: string[];
+  afternoonSlots: string[];
+  allSlots: string[];
+}
+
+const MORNING_SLOTS = [
+  '09:00',
+  '09:30',
+  '10:00',
+  '10:30',
+  '11:00',
+  '11:30',
+  '12:00',
+  '12:30',
+  '13:00',
+  '13:30',
+];
+
+const AFTERNOON_SLOTS = [
+  '16:00',
+  '16:30',
+  '17:00',
+  '17:30',
+  '18:00',
+  '18:30',
+  '19:00',
+  '19:30',
+];
+
+/**
+ * Parses YYYY-MM-DD in local calendar terms without timezone shifting.
+ */
+export function parseLocalDateIso(dateIso: string): Date {
+  const [yearStr, monthStr, dayStr] = dateIso.split('-');
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const day = Number(dayStr);
+  return new Date(year, month - 1, day, 12, 0, 0, 0);
+}
+
+export function formatDateToIso(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Real opening hours for BENDOUBAJ OPTIC & OPTOMETRY (Chichaoua):
+ * - Monday to Friday: 09:00-14:00 and 16:00-20:00
+ * - Saturday: 09:00-14:00 only
+ * - Sunday: Closed
+ */
+export function getAvailableSlotsForDate(dateIso: string): DayAvailability {
+  const date = parseLocalDateIso(dateIso);
+  const dayOfWeek = date.getDay();
+
+  if (dayOfWeek === 0) {
+    return {
+      dateIso,
+      dayOfWeek,
+      isClosed: true,
+      morningSlots: [],
+      afternoonSlots: [],
+      allSlots: [],
+    };
+  }
+
+  if (dayOfWeek === 6) {
+    return {
+      dateIso,
+      dayOfWeek,
+      isClosed: false,
+      morningSlots: [...MORNING_SLOTS],
+      afternoonSlots: [],
+      allSlots: [...MORNING_SLOTS],
+    };
+  }
+
+  return {
+    dateIso,
+    dayOfWeek,
+    isClosed: false,
+    morningSlots: [...MORNING_SLOTS],
+    afternoonSlots: [...AFTERNOON_SLOTS],
+    allSlots: [...MORNING_SLOTS, ...AFTERNOON_SLOTS],
+  };
+}
+
+export function getUpcomingDates(baseDate: Date, daysCount = 14): DayAvailability[] {
+  const result: DayAvailability[] = [];
+  for (let offset = 0; offset < daysCount; offset += 1) {
+    const d = new Date(
+      baseDate.getFullYear(),
+      baseDate.getMonth(),
+      baseDate.getDate() + offset,
+      12,
+      0,
+      0,
+      0
+    );
+    result.push(getAvailableSlotsForDate(formatDateToIso(d)));
+  }
+  return result;
+}
+
+export function formatPriceDh(amount: number, lang: Language): string {
+  const formatted = new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'fr-MA', {
+    maximumFractionDigits: 0,
+  }).format(amount);
+  return lang === 'ar' ? `${formatted} د.م.` : `${formatted} DH`;
+}
+
+export interface ValidationErrors {
+  fullName?: string;
+  phone?: string;
+  city?: string;
+  address?: string;
+  dateIso?: string;
+  timeSlot?: string;
+}
+
+export function isValidMoroccanOrIntlPhone(raw: string): boolean {
+  const cleaned = raw.replace(/[\s\-().]/g, '');
+  return /^(\+?\d{9,15})$/.test(cleaned);
+}
+
+export function validateCheckoutForm(
+  form: CheckoutFormData,
+  lang: Language
+): ValidationErrors {
+  const errors: ValidationErrors = {};
+  if (form.fullName.trim().length < 2) {
+    errors.fullName =
+      lang === 'ar'
+        ? 'يرجى إدخال الاسم الكامل'
+        : lang === 'en'
+          ? 'Please enter your full name'
+          : 'Veuillez indiquer votre nom complet';
+  }
+  if (!isValidMoroccanOrIntlPhone(form.phone)) {
+    errors.phone =
+      lang === 'ar'
+        ? 'يرجى إدخال رقم هاتف / واتساب صحيح'
+        : lang === 'en'
+          ? 'Please enter a valid phone / WhatsApp number'
+          : 'Veuillez saisir un numéro de téléphone / WhatsApp valide';
+  }
+  if (form.paymentMethod === 'cod') {
+    if (form.city.trim().length < 2) {
+      errors.city =
+        lang === 'ar'
+          ? 'يرجى إدخال المدينة'
+          : lang === 'en'
+            ? 'Please enter your city'
+            : 'Veuillez indiquer votre ville';
+    }
+    if (form.address.trim().length < 5) {
+      errors.address =
+        lang === 'ar'
+          ? 'يرجى إدخال عنوان التوصيل الكامل'
+          : lang === 'en'
+            ? 'Please enter your full delivery address'
+            : 'Veuillez indiquer votre adresse de livraison complète';
+    }
+  }
+  return errors;
+}
+
+export function validateAppointmentForm(
+  form: AppointmentFormData,
+  lang: Language
+): ValidationErrors {
+  const errors: ValidationErrors = {};
+  const dayAvailability = form.dateIso ? getAvailableSlotsForDate(form.dateIso) : null;
+
+  if (!form.dateIso || !dayAvailability || dayAvailability.isClosed) {
+    errors.dateIso =
+      lang === 'ar'
+        ? 'يرجى اختيار يوم مفتوح (الأحد مغلق)'
+        : lang === 'en'
+          ? 'Please choose an open day (Sunday is closed)'
+          : 'Veuillez choisir une journée ouverte (le dimanche est fermé)';
+  }
+  if (!form.timeSlot || (dayAvailability && !dayAvailability.allSlots.includes(form.timeSlot))) {
+    errors.timeSlot =
+      lang === 'ar'
+        ? 'يرجى اختيار موعد مناسب'
+        : lang === 'en'
+          ? 'Please select an available time slot'
+          : 'Veuillez sélectionner un créneau horaire disponible';
+  }
+  if (form.fullName.trim().length < 2) {
+    errors.fullName =
+      lang === 'ar'
+        ? 'يرجى إدخال الاسم الكامل'
+        : lang === 'en'
+          ? 'Please enter your full name'
+          : 'Veuillez saisir votre nom complet';
+  }
+  if (!isValidMoroccanOrIntlPhone(form.phone)) {
+    errors.phone =
+      lang === 'ar'
+        ? 'يرجى إدخال رقم هاتف صحيح'
+        : lang === 'en'
+          ? 'Please enter a valid phone number'
+          : 'Veuillez saisir un numéro de téléphone valide';
+  }
+  return errors;
+}
+
+export function generateReferenceCode(prefix: 'BND' | 'RDV', seed?: number): string {
+  const year = new Date().getFullYear();
+  const num =
+    typeof seed === 'number'
+      ? Math.abs(Math.floor(seed)) % 9000 + 1000
+      : Math.floor(1000 + Math.random() * 9000);
+  return `${prefix}-${year}-${num}`;
+}
+
+export function getLensSummaryLabel(item: CartItem, lang: Language): string {
+  if (!item.lensChoice) return '';
+  if (item.lensChoice === 'frame_only') {
+    return lang === 'ar'
+      ? 'الإطار فقط'
+      : lang === 'en'
+        ? 'Frame only'
+        : 'Monture seule';
+  }
+  if (item.lensChoice === 'non_prescription_blue') {
+    return lang === 'ar'
+      ? 'بدون تصحيح — حماية من الضوء الأزرق'
+      : lang === 'en'
+        ? 'Non-prescription — Blue-light protection'
+        : 'Sans correction — Anti-lumière bleue';
+  }
+  const opt = PRESCRIPTION_LENS_OPTIONS.find((o) => o.id === item.prescriptionLensType);
+  const baseLabel = opt
+    ? opt.label[lang]
+    : lang === 'ar'
+      ? 'عدسات طبية'
+      : lang === 'en'
+        ? 'Prescription lenses'
+        : 'Verres correcteurs';
+
+  if (item.wantsInStoreExam) {
+    const suffix =
+      lang === 'ar'
+        ? ' (فحص النظر في المتجر مع زينب بندوباج)'
+        : lang === 'en'
+          ? ' (In-store eye exam with Zayneb Bendoubaj)'
+          : ' (Examen de vue en boutique avec Zayneb Bendoubaj)';
+    return `${baseLabel}${suffix}`;
+  }
+  if (item.prescriptionFileName) {
+    const suffix =
+      lang === 'ar'
+        ? ` (وصفة طبية: ${item.prescriptionFileName})`
+        : lang === 'en'
+          ? ` (Prescription: ${item.prescriptionFileName})`
+          : ` (Ordonnance : ${item.prescriptionFileName})`;
+    return `${baseLabel}${suffix}`;
+  }
+  return baseLabel;
+}
+
+const REASON_LABELS: Record<AppointmentReason, Record<Language, string>> = {
+  eye_exam: {
+    fr: 'Examen de la vue / Optométrie',
+    ar: 'فحص النظر / البصريات الطبية',
+    en: 'Eye Exam / Optometry',
+  },
+  frame_styling: {
+    fr: 'Conseil & essayage de montures',
+    ar: 'استشارة وتجربة الإطارات',
+    en: 'Frame Styling & Fitting',
+  },
+  contact_fitting: {
+    fr: 'Adaptation de lentilles de contact',
+    ar: 'ملاءمة العدسات اللاصقة',
+    en: 'Contact Lens Fitting',
+  },
+  free_adjustment: {
+    fr: 'Réglage ou entretien gratuit',
+    ar: 'تعديل أو صيانة مجانية',
+    en: 'Complimentary Adjustment & Care',
+  },
+};
+
+export function getAppointmentReasonLabel(reason: AppointmentReason, lang: Language): string {
+  return REASON_LABELS[reason][lang];
+}
+
+export function buildOrderWhatsAppUrl(order: OrderConfirmation, lang: Language): string {
+  const lines: string[] = [];
+
+  if (lang === 'ar') {
+    lines.push(`السلام عليكم BENDOUBAJ OPTIC & OPTOMETRY 🌿`);
+    lines.push(`تأكيد الطلب رقم: ${order.orderNumber}`);
+    lines.push(`---`);
+    order.items.forEach((item) => {
+      const lensText = getLensSummaryLabel(item, 'ar');
+      lines.push(
+        `• ${item.productName.ar} (${item.selectedColor.name.ar}) × ${item.quantity} — ${item.unitPriceDh * item.quantity} د.م.${lensText ? ` | ${lensText}` : ''}`
+      );
+    });
+    lines.push(`---`);
+    lines.push(
+      `طريقة الدفع: ${order.customer.paymentMethod === 'cod' ? 'الدفع عند الاستلام (Cash on Delivery)' : 'الاستلام والدفع في المتجر بشيشاوة'}`
+    );
+    lines.push(`المجموع النهائي: ${order.totalDh} د.م.`);
+    lines.push(`الاسم: ${order.customer.fullName}`);
+    lines.push(`الهاتف: ${order.customer.phone}`);
+    if (order.customer.paymentMethod === 'cod') {
+      lines.push(`المدينة: ${order.customer.city}`);
+      lines.push(`العنوان: ${order.customer.address}`);
+    }
+    if (order.customer.note.trim()) {
+      lines.push(`ملاحظة: ${order.customer.note.trim()}`);
+    }
+  } else if (lang === 'en') {
+    lines.push(`Hello BENDOUBAJ OPTIC & OPTOMETRY,`);
+    lines.push(`Order confirmation: ${order.orderNumber}`);
+    lines.push(`---`);
+    order.items.forEach((item) => {
+      const lensText = getLensSummaryLabel(item, 'en');
+      lines.push(
+        `• ${item.productName.en} (${item.selectedColor.name.en}) x${item.quantity} — ${item.unitPriceDh * item.quantity} DH${lensText ? ` | ${lensText}` : ''}`
+      );
+    });
+    lines.push(`---`);
+    lines.push(
+      `Payment: ${order.customer.paymentMethod === 'cod' ? 'Cash on Delivery' : 'In-store pickup & payment (Chichaoua)'}`
+    );
+    lines.push(`Total: ${order.totalDh} DH`);
+    lines.push(`Name: ${order.customer.fullName}`);
+    lines.push(`Phone: ${order.customer.phone}`);
+    if (order.customer.paymentMethod === 'cod') {
+      lines.push(`City: ${order.customer.city}`);
+      lines.push(`Address: ${order.customer.address}`);
+    }
+    if (order.customer.note.trim()) {
+      lines.push(`Note: ${order.customer.note.trim()}`);
+    }
+  } else {
+    lines.push(`Bonjour BENDOUBAJ OPTIC & OPTOMETRY,`);
+    lines.push(`Confirmation de commande : ${order.orderNumber}`);
+    lines.push(`---`);
+    order.items.forEach((item) => {
+      const lensText = getLensSummaryLabel(item, 'fr');
+      lines.push(
+        `• ${item.productName.fr} (${item.selectedColor.name.fr}) × ${item.quantity} — ${item.unitPriceDh * item.quantity} DH${lensText ? ` | ${lensText}` : ''}`
+      );
+    });
+    lines.push(`---`);
+    lines.push(
+      `Mode de paiement : ${order.customer.paymentMethod === 'cod' ? 'Paiement à la livraison (Cash on Delivery)' : 'Retrait et paiement en boutique à Chichaoua'}`
+    );
+    lines.push(`Total à régler : ${order.totalDh} DH`);
+    lines.push(`Client : ${order.customer.fullName}`);
+    lines.push(`Téléphone : ${order.customer.phone}`);
+    if (order.customer.paymentMethod === 'cod') {
+      lines.push(`Ville : ${order.customer.city}`);
+      lines.push(`Adresse : ${order.customer.address}`);
+    }
+    if (order.customer.note.trim()) {
+      lines.push(`Note : ${order.customer.note.trim()}`);
+    }
+  }
+
+  return `https://wa.me/${WHATSAPP_NUMBER_INTL}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+export function buildAppointmentWhatsAppUrl(
+  booking: AppointmentConfirmation,
+  lang: Language
+): string {
+  const reasonLabel = getAppointmentReasonLabel(booking.reason, lang);
+  const lines: string[] = [];
+
+  if (lang === 'ar') {
+    lines.push(`السلام عليكم زينب بندوباج (BENDOUBAJ OPTIC & OPTOMETRY)،`);
+    lines.push(`أرغب في تأكيد موعدي (${booking.bookingCode}):`);
+    lines.push(`• الخدمة: ${reasonLabel}`);
+    lines.push(`• التاريخ: ${booking.dateIso}`);
+    lines.push(`• الساعة: ${booking.timeSlot}`);
+    lines.push(`• الاسم: ${booking.fullName}`);
+    lines.push(`• الهاتف: ${booking.phone}`);
+    if (booking.notes.trim()) lines.push(`• ملاحظة: ${booking.notes.trim()}`);
+  } else if (lang === 'en') {
+    lines.push(`Hello Zayneb Bendoubaj (BENDOUBAJ OPTIC & OPTOMETRY),`);
+    lines.push(`I would like to confirm my appointment (${booking.bookingCode}):`);
+    lines.push(`• Service: ${reasonLabel}`);
+    lines.push(`• Date: ${booking.dateIso}`);
+    lines.push(`• Time: ${booking.timeSlot}`);
+    lines.push(`• Name: ${booking.fullName}`);
+    lines.push(`• Phone: ${booking.phone}`);
+    if (booking.notes.trim()) lines.push(`• Note: ${booking.notes.trim()}`);
+  } else {
+    lines.push(`Bonjour Zayneb Bendoubaj (BENDOUBAJ OPTIC & OPTOMETRY),`);
+    lines.push(`Je souhaite confirmer mon rendez-vous (${booking.bookingCode}) :`);
+    lines.push(`• Motif : ${reasonLabel}`);
+    lines.push(`• Date : ${booking.dateIso}`);
+    lines.push(`• Créneau : ${booking.timeSlot}`);
+    lines.push(`• Nom : ${booking.fullName}`);
+    lines.push(`• Téléphone : ${booking.phone}`);
+    if (booking.notes.trim()) lines.push(`• Note : ${booking.notes.trim()}`);
+  }
+
+  return `https://wa.me/${WHATSAPP_NUMBER_INTL}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
