@@ -32,7 +32,11 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
           referrerPolicy="no-referrer"
           loading="lazy"
           onError={() => setImgFailed(true)}
-          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07] will-change-transform motion-reduce:transform-none"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-[#14171A]/[0.05] via-transparent to-white/[0.12] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+          aria-hidden="true"
         />
       </div>
     );
@@ -51,11 +55,11 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
     >
       {/* Subtle soft gallery plinth shadow */}
       <div
-        className="absolute inset-x-12 bottom-6 h-4 rounded-full bg-[#14171A]/[0.05] blur-md pointer-events-none"
+        className="absolute inset-x-12 bottom-6 h-4 rounded-full bg-[#14171A]/[0.05] blur-md transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-110 group-hover:bg-[#14171A]/[0.08] pointer-events-none"
         aria-hidden="true"
       />
 
-      <div className="w-full flex items-center justify-center transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+      <div className="w-full flex items-center justify-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08] will-change-transform motion-reduce:transform-none">
         {product.visualKind === 'svg-cat-eye' && (
           <svg viewBox="0 0 320 140" className="w-full max-w-[236px] h-auto">
             <defs>

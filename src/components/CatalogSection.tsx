@@ -280,7 +280,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
               return (
                 <article
                   key={product.id}
-                  className="group rounded-[16px] bg-[#F7F6F2] border border-[#E6E4DF] overflow-hidden flex flex-col transition-all duration-300 hover:shadow-luxury-hover"
+                  className="group rounded-[16px] bg-[#F7F6F2] border border-[#E6E4DF] overflow-hidden flex flex-col transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.012] hover:border-[#0F8B80]/35 hover:shadow-luxury-hover will-change-transform motion-reduce:transform-none"
                 >
                   {/* 4:3 Studio Travertine Image Well */}
                   <button
@@ -290,7 +290,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
                         ? onSelectProduct(product, activeColor)
                         : onQuickAddProduct(product, activeColor)
                     }
-                    className="relative block w-full text-start cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#0F8B80]"
+                    className="relative block w-full text-start cursor-pointer overflow-hidden focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#0F8B80]"
                     aria-label={`${product.name[lang]} — ${t.chooseBtn}`}
                   >
                     <ProductVisual
@@ -303,7 +303,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
                   {/* Exact Alabaster Card Body matching Maquette 3 */}
                   <div className="p-5 flex-1 flex flex-col justify-between gap-4 bg-[#F7F6F2]">
                     <div>
-                      <h3 className="text-[15px] font-semibold text-[#14171A] leading-snug">
+                      <h3 className="text-[15px] font-semibold text-[#14171A] group-hover:text-[#0B6E65] transition-colors duration-300 leading-snug">
                         {product.name[lang]}
                       </h3>
 
