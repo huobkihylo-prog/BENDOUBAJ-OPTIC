@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, Phone } from 'lucide-react';
 import { WhatsAppIcon } from './SocialIcons';
 import type {
@@ -26,6 +26,7 @@ import { ScrollReveal } from './ScrollReveal';
 
 interface BoutiqueAndBookingSectionProps {
   lang: Language;
+  requestedReason?: { reason: AppointmentReason; token: number } | null;
 }
 
 const REASONS: Array<{
@@ -79,7 +80,10 @@ function formatDateChip(
   };
 }
 
-export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps> = ({ lang }) => {
+export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps> = ({
+  lang,
+  requestedReason,
+}) => {
   const tb = TRANSLATIONS[lang].boutique;
   const tr = TRANSLATIONS[lang].booking;
 
@@ -107,6 +111,16 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
   const [submitFailedBooking, setSubmitFailedBooking] =
     useState<AppointmentConfirmation | null>(null);
   const [botcheck, setBotcheck] = useState(false);
+
+  useEffect(() => {
+    if (!requestedReason) return;
+    setConfirmation(null);
+    setSubmitFailedBooking(null);
+    setForm((prev) => ({
+      ...prev,
+      reason: requestedReason.reason,
+    }));
+  }, [requestedReason]);
 
   const selectedDayAvailability = useMemo(
     () => getAvailableSlotsForDate(form.dateIso),

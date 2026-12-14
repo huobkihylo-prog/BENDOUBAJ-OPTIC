@@ -178,6 +178,22 @@ export interface Translations {
     emptyBody: string;
     retryBtn: string;
   };
+  kidsCorner: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    imageAlt: string;
+    points: Array<{ title: string; detail: string }>;
+    ctaFrames: string;
+    ctaAppointment: string;
+  };
+  reviews: {
+    eyebrow: string;
+    title: string;
+    badgeLabel: string;
+    ratingAria: string;
+    leaveReviewBtn: string;
+  };
   boutique: {
     eyebrow: string;
     title: string;
@@ -466,6 +482,36 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       emptyBody:
         'Impossible de charger les derniers articles pour le moment. Vérifiez votre connexion ou réessayez dans un instant.',
       retryBtn: 'Réessayer',
+    },
+    kidsCorner: {
+      eyebrow: 'SANTÉ VISUELLE JUNIOR • CHICHAOUA',
+      title: 'Espace Enfants',
+      subtitle:
+        'Des montures pensées pour le quotidien actif des enfants et un suivi attentif pour accompagner sereinement le développement de leur vue.',
+      imageAlt: 'Enfant souriant portant des lunettes modernes et légères — Espace Enfants BENDOUBAJ OPTIC & OPTOMETRY',
+      points: [
+        {
+          title: 'Montures souples & incassables',
+          detail: 'Conçues en matériaux ultra-flexibles et hypoallergéniques, adaptées à l’école comme au jeu.',
+        },
+        {
+          title: 'Dépistage & examen de la vue précoce',
+          detail: 'Contrôle visuel doux et précis avec Zayneb Bendoubaj dès le plus jeune âge.',
+        },
+        {
+          title: 'Verres antichocs & protection UV / écrans',
+          detail: 'Verres organiques ultra-légers pour protéger les yeux sensibles au soleil comme devant les écrans.',
+        },
+      ],
+      ctaFrames: 'Voir les montures enfants',
+      ctaAppointment: 'Prendre rendez-vous enfant',
+    },
+    reviews: {
+      eyebrow: 'CONFIANCE & SATISFACTION À CHICHAOUA',
+      title: 'Avis de nos clients',
+      badgeLabel: 'Google 5 étoiles · Chichaoua',
+      ratingAria: 'Note 5 sur 5 sur Google',
+      leaveReviewBtn: 'Laisser un avis sur Google',
     },
     boutique: {
       eyebrow: 'La Boutique & Votre Opticienne',
@@ -757,6 +803,36 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       emptyBody:
         'تعذّر تحميل أحدث المقالات في الوقت الحالي. يرجى التحقق من اتصالك بالإنترنت أو إعادة المحاولة بعد لحظات.',
       retryBtn: 'إعادة المحاولة',
+    },
+    kidsCorner: {
+      eyebrow: 'صحة عيون الصغار • شيشاوة',
+      title: 'ركن الأطفال',
+      subtitle:
+        'إطارات مصممة لحركة الأطفال اليومية ومرافقة هادئة ولطيفة لمتابعة تطور بصرهم بكل اطمئنان.',
+      imageAlt: 'طفل مبتسم يرتدي نظارات طبية عصرية وخفيفة — ركن الأطفال BENDOUBAJ OPTIC & OPTOMETRY',
+      points: [
+        {
+          title: 'إطارات مرنة وغير قابلة للكسر',
+          detail: 'مصنوعة من مواد خفيفة ومرنة تناسب المدرسة واللعب اليومي براحة وثبات.',
+        },
+        {
+          title: 'فحص نظر مبكر ودقيق',
+          detail: 'كشف ومرافقة بصرية لطيفة مع الأخصائية زينب بندوباج منذ سن مبكرة.',
+        },
+        {
+          title: 'عدسات مقاومة للصدمات وحماية من الأشعة والشاشات',
+          detail: 'عدسات فائقة الخفة تحمي عيون الأطفال من الصدمات وأشعة الشمس والضوء الأزرق.',
+        },
+      ],
+      ctaFrames: 'استكشف نظارات الأطفال',
+      ctaAppointment: 'حجز موعد لطفلك',
+    },
+    reviews: {
+      eyebrow: 'ثقة ورضا عملائنا في شيشاوة',
+      title: 'آراء عملائنا',
+      badgeLabel: 'تقييم 5 نجوم على جوجل',
+      ratingAria: 'تقييم 5 من 5 على جوجل',
+      leaveReviewBtn: 'اترك تقييماً على جوجل',
     },
     boutique: {
       eyebrow: 'المتجر وأخصائية البصريات',
@@ -1050,6 +1126,36 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       emptyBody:
         'We could not load the latest vision-care articles right now. Please check your connection or try again shortly.',
       retryBtn: 'Try again',
+    },
+    kidsCorner: {
+      eyebrow: 'JUNIOR EYE CARE • CHICHAOUA',
+      title: "Kids' Vision Corner",
+      subtitle:
+        'Play-ready eyewear crafted for growing faces alongside gentle, attentive vision care to give parents total peace of mind.',
+      imageAlt: 'Smiling child wearing modern lightweight eyeglasses — BENDOUBAJ OPTIC & OPTOMETRY Kids Vision Corner',
+      points: [
+        {
+          title: 'Flexible & shatter-resistant frames',
+          detail: 'Featherlight, hypoallergenic hinges engineered for school days and active play.',
+        },
+        {
+          title: 'Early vision screening & eye exam',
+          detail: 'Gentle, precise pediatric vision checks with Zayneb Bendoubaj from a young age.',
+        },
+        {
+          title: 'Impact-resistant & UV / screen-shield lenses',
+          detail: 'Ultra-light protective lenses guarding young eyes against impacts, sunlight, and screens.',
+        },
+      ],
+      ctaFrames: "Browse Kids' Frames",
+      ctaAppointment: "Book a Kids' Exam",
+    },
+    reviews: {
+      eyebrow: 'TRUSTED BY FAMILIES IN CHICHAOUA',
+      title: 'Client Reviews',
+      badgeLabel: '5-Star Rated on Google',
+      ratingAria: '5 out of 5 stars on Google',
+      leaveReviewBtn: 'Leave a Google Review',
     },
     boutique: {
       eyebrow: 'The Boutique & Optometrist',

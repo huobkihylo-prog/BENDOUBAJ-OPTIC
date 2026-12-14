@@ -74,7 +74,7 @@ export const EditorialBannerSection: React.FC<EditorialBannerSectionProps> = ({
       >
         <img
           src={EDITORIAL_BANNER_BG_IMAGE}
-          alt=""
+          alt="Salon d'optique lumineux BENDOUBAJ OPTIC & OPTOMETRY à Chichaoua — See the Beauty in All Things"
           referrerPolicy="no-referrer"
           loading="lazy"
           className="w-full h-full object-cover object-center"

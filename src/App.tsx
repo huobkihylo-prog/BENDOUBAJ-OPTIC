@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type {
+  AppointmentReason,
   CartItem,
   CatalogFilters,
   ColorOption,
@@ -9,15 +10,18 @@ import type {
 } from './types/store';
 import { PRODUCTS } from './data/products';
 import { calculateCartTotals } from './utils/storeLogic';
+import { applyDocumentSeoMeta } from './utils/seo';
 import { LanguageSplash } from './components/LanguageSplash';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { CatalogSection } from './components/CatalogSection';
+import { KidsVisionSection } from './components/KidsVisionSection';
 import { LensConfiguratorModal } from './components/LensConfiguratorModal';
 import { CartDrawer } from './components/CartDrawer';
 import { EditorialBannerSection } from './components/EditorialBannerSection';
 import { EyeHealthNewsSection } from './components/EyeHealthNewsSection';
 import { BoutiqueAndBookingSection } from './components/BoutiqueAndBookingSection';
+import { GoogleReviewsSection } from './components/GoogleReviewsSection';
 import { LocationAndFooter } from './components/LocationAndFooter';
 
 const STORAGE_CART_KEY = 'bendoubaj_optic_cart_v1';
@@ -79,10 +83,14 @@ export default function App() {
 
   const [cartOpen, setCartOpen] = useState(false);
 
-  // Sync HTML lang + RTL direction whenever language changes
+  const [requestedBookingReason, setRequestedBookingReason] = useState<{
+    reason: AppointmentReason;
+    token: number;
+  } | null>(null);
+
+  // Dynamically sync HTML lang, RTL direction, document.title, and localized SEO meta tags
   useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    applyDocumentSeoMeta(lang);
     try {
       window.localStorage.setItem(STORAGE_LANG_KEY, lang);
     } catch {
@@ -170,6 +178,23 @@ export default function App() {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleBrowseKidsFrames = () => {
+    setFilters({
+      category: 'optical',
+      gender: 'kids',
+      shape: 'all',
+      colorId: 'all',
+      maxPriceDh: 1500,
+      searchQuery: '',
+    });
+    scrollToId('catalogue');
+  };
+
+  const handleBookKidsExam = () => {
+    setRequestedBookingReason({ reason: 'eye_exam', token: Date.now() });
+    scrollToId('rendez-vous');
+  };
+
   return (
     <div className="min-h-screen bg-white text-[#14171A]">
       {showSplash && (
@@ -208,6 +233,12 @@ export default function App() {
           onQuickAddProduct={handleQuickAddProduct}
         />
 
+        <KidsVisionSection
+          lang={lang}
+          onBrowseKidsFrames={handleBrowseKidsFrames}
+          onBookKidsExam={handleBookKidsExam}
+        />
+
         <EditorialBannerSection
           lang={lang}
           onBookAppointment={() => scrollToId('rendez-vous')}
@@ -215,7 +246,12 @@ export default function App() {
 
         <EyeHealthNewsSection lang={lang} />
 
-        <BoutiqueAndBookingSection lang={lang} />
+        <BoutiqueAndBookingSection
+          lang={lang}
+          requestedReason={requestedBookingReason}
+        />
+
+        <GoogleReviewsSection lang={lang} />
 
         <LocationAndFooter lang={lang} onChangeLang={setLang} />
       </main>

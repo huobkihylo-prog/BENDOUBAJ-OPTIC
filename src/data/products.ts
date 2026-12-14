@@ -1,6 +1,13 @@
 import type { ColorOption, Product } from '../types/store';
 
 /**
+ * Full-screen FHD/4K editorial background photograph for the Welcome language screen.
+ * Replace this path/URL at any time with your own boutique photograph.
+ */
+export const WELCOME_BG_IMAGE =
+  '/src/assets/images/welcome_optical_backdrop_1797257257027.jpg';
+
+/**
  * Full-screen FHD/4K editorial background photograph for the Hero section.
  * Replace this path/URL at any time with your own 4K boutique photograph.
  */
@@ -12,6 +19,12 @@ export const HERO_BG_IMAGE = '/src/assets/images/hero_optical_luxury_17972496422
 export const EDITORIAL_BANNER_BG_IMAGE =
   '/src/assets/images/editorial_vision_banner_1797249641869.jpg';
 
+/**
+ * Warm editorial portrait for the Kids' Vision Corner section.
+ */
+export const KIDS_CORNER_IMAGE =
+  '/src/assets/images/kids_vision_smiling_1797257259217.jpg';
+
 export const BOUTIQUE_IMAGES = {
   // Real attached boutique assets
   logo: '/assets/aistudio/images_08c5905b.jpg',
@@ -19,8 +32,10 @@ export const BOUTIQUE_IMAGES = {
   facade: '/assets/aistudio/OIP_0de426a8.webp',
   examRoom: '/assets/aistudio/AF1QipM7NJtpEg8fiy69mFhK9diPgiBgU7RUj-SOcrTQw1920-h1080-k-no_97438999.jpeg',
   // Full-screen campaign photography
+  welcomeBg: WELCOME_BG_IMAGE,
   heroBg: HERO_BG_IMAGE,
   editorialBanner: EDITORIAL_BANNER_BG_IMAGE,
+  kidsCorner: KIDS_CORNER_IMAGE,
   // Cohesive travertine studio photography matching Maquettes 2 & 3
   travertineTortoise: '/src/assets/images/travertine_tortoise_optical_1797184239817.jpg',
   travertineCrystal: '/src/assets/images/travertine_crystal_optical_1797184241232.jpg',

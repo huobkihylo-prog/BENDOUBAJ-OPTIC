@@ -167,6 +167,19 @@ html[dir="rtl"] .animate-slide-in-start {
   animation: scrollCue 2.2s ease-in-out infinite;
 }
 
+@keyframes welcomeSlowZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+.animate-welcome-zoom {
+  animation: welcomeSlowZoom 3.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
