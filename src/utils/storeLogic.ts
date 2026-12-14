@@ -421,7 +421,7 @@ export function validateAppointmentForm(
   return errors;
 }
 
-export function generateReferenceCode(prefix: 'BND' | 'RDV', seed?: number): string {
+export function generateReferenceCode(prefix: 'BO' | 'BND' | 'RDV', seed?: number): string {
   const year = new Date().getFullYear();
   const num =
     typeof seed === 'number'

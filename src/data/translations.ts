@@ -145,11 +145,16 @@ export interface Translations {
     paymentPickup: string;
     paymentPickupDesc: string;
     confirmOrderBtn: string;
+    submittingOrderBtn: string;
     confirmationTitle: string;
     orderNumberLabel: string;
     confirmationBody: string;
+    prescriptionWhatsAppNote: string;
     confirmWhatsAppBtn: string;
     continueShoppingBtn: string;
+    submitErrorTitle: string;
+    submitErrorBody: string;
+    fallbackWhatsAppBtn: string;
   };
   news: {
     eyebrow: string;
@@ -190,10 +195,14 @@ export interface Translations {
     notesLabel: string;
     notesPlaceholder: string;
     submitBtn: string;
+    submittingBtn: string;
     confirmedTitle: string;
     confirmedBody: string;
     sendWhatsAppBtn: string;
     newBookingBtn: string;
+    submitErrorTitle: string;
+    submitErrorBody: string;
+    fallbackWhatsAppBtn: string;
   };
   location: {
     eyebrow: string;
@@ -408,13 +417,20 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       paymentCodDesc: 'Réglez en espèces à la réception de votre colis.',
       paymentPickup: 'Retrait et paiement en boutique à Chichaoua',
       paymentPickupDesc: 'Essayage, ajustement offert et règlement sur place — Avenue Ennahda.',
-      confirmOrderBtn: 'Valider la commande',
+      confirmOrderBtn: 'Confirmer la commande',
+      submittingOrderBtn: 'Envoi de la commande…',
       confirmationTitle: 'Commande enregistrée',
       orderNumberLabel: 'Numéro de commande',
       confirmationBody:
-        'Merci pour votre confiance. Confirmez votre récapitulatif sur WhatsApp pour un traitement immédiat avec Zayneb Bendoubaj.',
-      confirmWhatsAppBtn: 'Confirmer sur WhatsApp',
+        'Votre commande a bien été transmise à notre boutique. Vous pouvez également l’envoyer sur WhatsApp pour un suivi immédiat avec Zayneb Bendoubaj.',
+      prescriptionWhatsAppNote:
+        'Si vous disposez d’une photo d’ordonnance, vous pouvez l’envoyer directement sur WhatsApp via le bouton ci-dessous.',
+      confirmWhatsAppBtn: 'Envoyer sur WhatsApp',
       continueShoppingBtn: 'Retour à la boutique',
+      submitErrorTitle: 'Connexion momentanément interrompue',
+      submitErrorBody:
+        'L’envoi automatique n’a pas abouti, mais votre panier est conservé. Réessayez ou finalisez directement votre commande sur WhatsApp.',
+      fallbackWhatsAppBtn: 'Finaliser sur WhatsApp',
     },
     news: {
       eyebrow: 'VEILLE OPHTALMOLOGIE & OPTOMÉTRIE',
@@ -459,11 +475,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       notesLabel: 'Précision (optionnel)',
       notesPlaceholder: 'Ex : renouvellement d’ordonnance, gêne visuelle…',
       submitBtn: 'Confirmer le rendez-vous',
-      confirmedTitle: 'Rendez-vous pré-réservé',
+      submittingBtn: 'Envoi du rendez-vous…',
+      confirmedTitle: 'Rendez-vous enregistré',
       confirmedBody:
-        'Votre demande a été enregistrée. Envoyez-la en un clic sur WhatsApp pour confirmation immédiate avec la boutique.',
-      sendWhatsAppBtn: 'Envoyer la demande sur WhatsApp',
+        'Votre demande a bien été transmise à Zayneb Bendoubaj. Vous pouvez aussi l’envoyer en un clic sur WhatsApp pour confirmation immédiate.',
+      sendWhatsAppBtn: 'Envoyer sur WhatsApp',
       newBookingBtn: 'Modifier ou nouveau rendez-vous',
+      submitErrorTitle: 'Envoi momentanément impossible',
+      submitErrorBody:
+        'Une erreur réseau temporaire est survenue. Vous pouvez réessayer ou confirmer directement votre créneau sur WhatsApp.',
+      fallbackWhatsAppBtn: 'Confirmer sur WhatsApp',
     },
     location: {
       eyebrow: 'Nous trouver à Chichaoua',
@@ -676,12 +697,19 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       paymentPickup: 'الاستلام والدفع في المتجر بشيشاوة',
       paymentPickupDesc: 'تجربة وضبط مجاني للنظارة عند الاستلام — شارع النهضة.',
       confirmOrderBtn: 'تأكيد الطلب الآن',
+      submittingOrderBtn: 'جاري إرسال الطلب…',
       confirmationTitle: 'تم تسجيل طلبك بنجاح',
       orderNumberLabel: 'رقم الطلب',
       confirmationBody:
-        'شكراً لثقتك بنا. اضغط أدناه لتأكيد ملخص طلبك مباشرة عبر واتساب مع زينب بندوباج.',
-      confirmWhatsAppBtn: 'تأكيد الطلب عبر واتساب',
+        'تم إرسال طلبك بنجاح إلى متجرنا. يمكنك أيضاً إرساله عبر واتساب للمتابعة الفورية مع زينب بندوباج.',
+      prescriptionWhatsAppNote:
+        'إذا كانت لديك صورة للوصفة الطبية، يمكنك إرسالها مباشرة عبر واتساب من خلال الزر أدناه.',
+      confirmWhatsAppBtn: 'إرسال عبر واتساب',
       continueShoppingBtn: 'العودة إلى المتجر',
+      submitErrorTitle: 'تعذّر الإرسال مؤقتاً',
+      submitErrorBody:
+        'لم نتمكن من إرسال الطلب تلقائياً الآن، لكن سلتك محفوظة بالكامل. يمكنك المحاولة مجدداً أو إتمام طلبك مباشرة عبر واتساب.',
+      fallbackWhatsAppBtn: 'إتمام الطلب عبر واتساب',
     },
     news: {
       eyebrow: 'مستجدات طب العيون والبصريات',
@@ -726,11 +754,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       notesLabel: 'ملاحظة (اختياري)',
       notesPlaceholder: 'مثال: تجديد النظارة أو فحص أولي…',
       submitBtn: 'تأكيد الموعد',
-      confirmedTitle: 'تم حجز موعدك مبدئياً',
+      submittingBtn: 'جاري إرسال الموعد…',
+      confirmedTitle: 'تم تسجيل موعدك بنجاح',
       confirmedBody:
-        'أرسل تفاصيل الموعد بضغطة واحدة عبر واتساب لتأكيده فوراً مع المتجر.',
-      sendWhatsAppBtn: 'إرسال الموعد عبر واتساب',
+        'تم إرسال طلب موعدك بنجاح إلى زينب بندوباج. يمكنك أيضاً إرساله عبر واتساب للتأكيد الفوري.',
+      sendWhatsAppBtn: 'إرسال عبر واتساب',
       newBookingBtn: 'تعديل أو حجز موعد آخر',
+      submitErrorTitle: 'تعذّر الإرسال مؤقتاً',
+      submitErrorBody:
+        'حدث خطأ مؤقت في الاتصال. يمكنك المحاولة مرة أخرى أو تأكيد موعدك مباشرة عبر واتساب.',
+      fallbackWhatsAppBtn: 'تأكيد الموعد عبر واتساب',
     },
     location: {
       eyebrow: 'موقعنا في شيشاوة',
@@ -944,13 +977,20 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       paymentCodDesc: 'Pay in cash when your order arrives at your door.',
       paymentPickup: 'In-store pickup & payment in Chichaoua',
       paymentPickupDesc: 'Try on, complimentary adjustment, and pay in boutique — Avenue Ennahda.',
-      confirmOrderBtn: 'Place Order',
+      confirmOrderBtn: 'Confirm Order',
+      submittingOrderBtn: 'Sending order…',
       confirmationTitle: 'Order Confirmed',
       orderNumberLabel: 'Order Reference',
       confirmationBody:
-        'Thank you for choosing us. Send your summary on WhatsApp for immediate confirmation with Zayneb Bendoubaj.',
-      confirmWhatsAppBtn: 'Confirm on WhatsApp',
+        'Your order has been sent to our boutique. You may also share your summary on WhatsApp for immediate follow-up with Zayneb Bendoubaj.',
+      prescriptionWhatsAppNote:
+        'If you have a photo of your prescription, you can send it directly on WhatsApp using the button below.',
+      confirmWhatsAppBtn: 'Send on WhatsApp',
       continueShoppingBtn: 'Back to Boutique',
+      submitErrorTitle: 'Temporary connection issue',
+      submitErrorBody:
+        'We could not send your order automatically right now, but your bag is safe. Please try again or complete your order directly on WhatsApp.',
+      fallbackWhatsAppBtn: 'Complete on WhatsApp',
     },
     news: {
       eyebrow: 'OPHTHALMOLOGY & OPTOMETRY FEED',
@@ -995,11 +1035,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       notesLabel: 'Note (optional)',
       notesPlaceholder: 'e.g. prescription renewal or contact lens trial…',
       submitBtn: 'Confirm Appointment',
+      submittingBtn: 'Sending request…',
       confirmedTitle: 'Appointment Reserved',
       confirmedBody:
-        'Your request is ready. Send it directly on WhatsApp for instant confirmation with the boutique.',
-      sendWhatsAppBtn: 'Send Request on WhatsApp',
+        'Your appointment request has been sent to Zayneb Bendoubaj. You can also send it on WhatsApp for immediate confirmation.',
+      sendWhatsAppBtn: 'Send on WhatsApp',
       newBookingBtn: 'Book another slot',
+      submitErrorTitle: 'Temporary connection issue',
+      submitErrorBody:
+        'A temporary network error occurred. You can try again or confirm your slot directly on WhatsApp.',
+      fallbackWhatsAppBtn: 'Confirm on WhatsApp',
     },
     location: {
       eyebrow: 'Visit Us in Chichaoua',

@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
+  AlertCircle,
   ArrowLeft,
   CheckCircle2,
   CreditCard,
+  Loader2,
   Minus,
   Plus,
   ShoppingBag,
@@ -29,6 +31,7 @@ import {
   validateCheckoutForm,
   type ValidationErrors,
 } from '../utils/storeLogic';
+import { buildOrderWeb3FormsPayload, submitWeb3Form } from '../utils/web3forms';
 import { ProductVisual } from './ProductVisual';
 
 interface CartDrawerProps {
@@ -72,31 +75,37 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [form, setForm] = useState<CheckoutFormData>(INITIAL_FORM);
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [confirmedOrder, setConfirmedOrder] = useState<OrderConfirmation | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitFailedOrder, setSubmitFailedOrder] = useState<OrderConfirmation | null>(null);
+  const [botcheck, setBotcheck] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !isSubmitting) onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, isSubmitting, onClose]);
 
   if (!isOpen) return null;
 
   const totals = calculateCartTotals(items, form.paymentMethod);
 
-  const handleSubmitOrder = (e: React.FormEvent) => {
+  const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const validation = validateCheckoutForm(form, lang);
     if (Object.keys(validation).length > 0) {
       setErrors(validation);
       return;
     }
     setErrors({});
+    setSubmitFailedOrder(null);
 
     const order: OrderConfirmation = {
-      orderNumber: generateReferenceCode('BND'),
+      orderNumber: generateReferenceCode('BO'),
       createdAtIso: new Date().toISOString(),
       items: [...items],
       subtotalDh: totals.subtotalDh,
@@ -105,17 +114,28 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       customer: { ...form },
     };
 
-    setConfirmedOrder(order);
-    setView('confirmation');
-    onOrderCompleted(order);
+    setIsSubmitting(true);
+    const payload = buildOrderWeb3FormsPayload(order, botcheck);
+    const result = await submitWeb3Form(payload);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      setConfirmedOrder(order);
+      setView('confirmation');
+      onOrderCompleted(order);
+    } else {
+      setSubmitFailedOrder(order);
+    }
   };
 
   const handleCloseDrawer = () => {
+    if (isSubmitting) return;
     if (view === 'confirmation') {
       setView('cart');
       setConfirmedOrder(null);
       setForm(INITIAL_FORM);
     }
+    setSubmitFailedOrder(null);
     onClose();
   };
 
@@ -137,9 +157,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             {view === 'checkout' && (
               <button
                 type="button"
-                onClick={() => setView('cart')}
+                disabled={isSubmitting}
+                onClick={() => {
+                  setSubmitFailedOrder(null);
+                  setView('cart');
+                }}
                 aria-label={t.backToCart}
-                className="w-9 h-9 rounded-full border border-[#E6E4DF] hover:bg-[#F7F6F2] text-[#14171A] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-full border border-[#E6E4DF] hover:bg-[#F7F6F2] disabled:opacity-50 text-[#14171A] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 <ArrowLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} strokeWidth={1.5} />
               </button>
@@ -335,6 +359,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* VIEW 2: SINGLE-COLUMN GUEST COD CHECKOUT FORM */}
         {view === 'checkout' && (
           <form onSubmit={handleSubmitOrder} noValidate className="flex-1 flex flex-col overflow-hidden">
+            {/* Invisible Web3Forms anti-spam honeypot */}
+            <input
+              type="checkbox"
+              name="botcheck"
+              checked={botcheck}
+              onChange={(e) => setBotcheck(e.target.checked)}
+              className="hidden"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+            />
             <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5">
               <p className="text-[13px] text-[#5A626A]">{t.noAccountNote}</p>
 
@@ -490,6 +525,37 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
 
             <div className="px-6 py-5 border-t border-[#E6E4DF] bg-white space-y-4">
+              {submitFailedOrder && (
+                <div
+                  role="alert"
+                  className="rounded-[14px] border border-[#DC2626]/25 bg-[#FEF2F2] p-3.5 space-y-2.5"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle
+                      className="w-4 h-4 text-[#B91C1C] mt-0.5 shrink-0"
+                      strokeWidth={1.75}
+                    />
+                    <div className="space-y-0.5">
+                      <p className="text-[13px] font-semibold text-[#991B1B]">
+                        {t.submitErrorTitle}
+                      </p>
+                      <p className="text-[12px] text-[#7F1D1D] leading-relaxed">
+                        {t.submitErrorBody}
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href={buildOrderWhatsAppUrl(submitFailedOrder, lang)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full min-h-[40px] py-2 px-4 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white text-[13px] font-medium inline-flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <WhatsAppIcon className="w-4 h-4" />
+                    <span>{t.fallbackWhatsAppBtn}</span>
+                  </a>
+                </div>
+              )}
+
               <div className="flex justify-between text-[16px] font-semibold text-[#14171A]">
                 <span>{t.total}</span>
                 <span className="text-[#0B6E65] tabular-price">
@@ -499,9 +565,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
               <button
                 type="submit"
-                className="w-full min-h-[50px] py-3 px-6 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white font-medium text-[15px] transition-colors cursor-pointer"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+                className="w-full min-h-[50px] py-3 px-6 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] disabled:opacity-70 disabled:cursor-wait text-white font-medium text-[15px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                {t.confirmOrderBtn}
+                {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />}
+                <span>{isSubmitting ? t.submittingOrderBtn : t.confirmOrderBtn}</span>
               </button>
             </div>
           </form>
@@ -546,6 +615,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     {formatPriceDh(confirmedOrder.totalDh, lang)}
                   </span>
                 </div>
+              </div>
+
+              <div className="rounded-[14px] bg-[#E8F6F4] border border-[#0F8B80]/20 px-4 py-3 text-[12.5px] text-[#0B6E65] leading-relaxed">
+                {t.prescriptionWhatsAppNote}
               </div>
             </div>
 

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Phone } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, Phone } from 'lucide-react';
 import { WhatsAppIcon } from './SocialIcons';
 import type {
   AppointmentConfirmation,
@@ -21,6 +21,7 @@ import {
   WHATSAPP_NUMBER_INTL,
   type ValidationErrors,
 } from '../utils/storeLogic';
+import { buildAppointmentWeb3FormsPayload, submitWeb3Form } from '../utils/web3forms';
 
 interface BoutiqueAndBookingSectionProps {
   lang: Language;
@@ -101,6 +102,10 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [confirmation, setConfirmation] = useState<AppointmentConfirmation | null>(null);
   const [showAllSlots, setShowAllSlots] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitFailedBooking, setSubmitFailedBooking] =
+    useState<AppointmentConfirmation | null>(null);
+  const [botcheck, setBotcheck] = useState(false);
 
   const selectedDayAvailability = useMemo(
     () => getAvailableSlotsForDate(form.dateIso),
@@ -122,18 +127,33 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
     setErrors((prev) => ({ ...prev, dateIso: undefined, timeSlot: undefined }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const validation = validateAppointmentForm(form, lang);
     if (Object.keys(validation).length > 0) {
       setErrors(validation);
       return;
     }
     setErrors({});
-    setConfirmation({
+    setSubmitFailedBooking(null);
+
+    const booking: AppointmentConfirmation = {
       bookingCode: generateReferenceCode('RDV'),
       ...form,
-    });
+    };
+
+    setIsSubmitting(true);
+    const payload = buildAppointmentWeb3FormsPayload(booking, botcheck);
+    const result = await submitWeb3Form(payload);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      setConfirmation(booking);
+    } else {
+      setSubmitFailedBooking(booking);
+    }
   };
 
   // Symmetric 3-column rows matching Maquette 4 (3 morning + 3 afternoon on weekdays; 6 morning on Saturday)
@@ -262,21 +282,21 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
                     </p>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <div className="flex flex-col gap-3">
                     <a
                       href={buildAppointmentWhatsAppUrl(confirmation, lang)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white font-medium text-[14px] inline-flex items-center justify-center gap-2 transition-colors"
+                      className="w-full min-h-[48px] px-6 py-3 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white font-medium text-[14px] inline-flex items-center justify-center gap-2 transition-colors"
                     >
-                      <WhatsAppIcon className="w-[17px] h-[17px]" />
+                      <WhatsAppIcon className="w-[17px] h-[17px] shrink-0" />
                       <span>{tr.sendWhatsAppBtn}</span>
                     </a>
 
                     <button
                       type="button"
                       onClick={() => setConfirmation(null)}
-                      className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-full border border-[#E6E4DF] bg-white hover:border-[#0F8B80] text-[14px] font-medium text-[#14171A] transition-colors cursor-pointer"
+                      className="w-full min-h-[46px] px-6 py-2.5 rounded-full border border-[#E6E4DF] bg-white hover:border-[#0F8B80] text-[14px] font-medium text-[#14171A] transition-colors cursor-pointer"
                     >
                       {tr.newBookingBtn}
                     </button>
@@ -284,6 +304,18 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-6">
+                  {/* Invisible Web3Forms anti-spam honeypot */}
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    checked={botcheck}
+                    onChange={(e) => setBotcheck(e.target.checked)}
+                    className="hidden"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                  />
+
                   {/* 1. Reason Pills matching Maquette 4 */}
                   <div className="flex flex-wrap gap-2.5" role="group" aria-label={tr.step1}>
                     {REASONS.map((reason) => {
@@ -488,12 +520,46 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
                     </div>
                   </div>
 
+                  {submitFailedBooking && (
+                    <div
+                      role="alert"
+                      className="rounded-[14px] border border-[#DC2626]/25 bg-[#FEF2F2] p-4 space-y-3"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <AlertCircle
+                          className="w-4 h-4 text-[#B91C1C] mt-0.5 shrink-0"
+                          strokeWidth={1.75}
+                        />
+                        <div className="space-y-1">
+                          <p className="text-[13px] font-semibold text-[#991B1B]">
+                            {tr.submitErrorTitle}
+                          </p>
+                          <p className="text-[12px] text-[#7F1D1D] leading-relaxed">
+                            {tr.submitErrorBody}
+                          </p>
+                        </div>
+                      </div>
+                      <a
+                        href={buildAppointmentWhatsAppUrl(submitFailedBooking, lang)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full min-h-[42px] py-2 px-4 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white text-[13px] font-medium inline-flex items-center justify-center gap-2 transition-colors"
+                      >
+                        <WhatsAppIcon className="w-4 h-4" />
+                        <span>{tr.fallbackWhatsAppBtn}</span>
+                      </a>
+                    </div>
+                  )}
+
                   {/* 5. Full-Width Emerald Pill CTA matching Maquette 4 */}
                   <button
                     type="submit"
-                    className="w-full min-h-[50px] px-8 py-3 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white font-medium text-[15px] transition-colors cursor-pointer"
+                    disabled={isSubmitting}
+                    aria-busy={isSubmitting}
+                    className="w-full min-h-[50px] px-8 py-3 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] disabled:opacity-70 disabled:cursor-wait text-white font-medium text-[15px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
-                    {tr.submitBtn}
+                    {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />}
+                    <span>{isSubmitting ? tr.submittingBtn : tr.submitBtn}</span>
                   </button>
                 </form>
               )}
