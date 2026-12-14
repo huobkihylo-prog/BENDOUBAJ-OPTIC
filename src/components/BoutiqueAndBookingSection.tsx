@@ -50,14 +50,6 @@ const REASONS: Array<{
     },
   },
   {
-    id: 'contact_fitting',
-    shortLabel: {
-      fr: 'Lentilles',
-      ar: 'عدسات لاصقة',
-      en: 'Contact Lenses',
-    },
-  },
-  {
     id: 'free_adjustment',
     shortLabel: {
       fr: 'Réglage gratuit',

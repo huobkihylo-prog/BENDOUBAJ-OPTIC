@@ -80,15 +80,22 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   const isLight = tone === 'light';
 
-  // Exact compact 2-line header lockup with transparent-hero light tone support
+  // Exact compact header lockup: "Bendoubaj Optic" single crisp line on mobile, 2-line lockup on sm+
   return (
     <span
-      className={`inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 select-none ${className}`}
+      className={`inline-flex items-center gap-1.5 sm:gap-2.5 whitespace-nowrap shrink-0 select-none ${className}`}
     >
-      <BrandMarkSvg className="w-7 h-7 sm:w-9 sm:h-9 shrink-0" tone={tone} />
+      <BrandMarkSvg className="w-6 h-6 sm:w-9 sm:h-9 shrink-0" tone={tone} />
       <span className="flex flex-col leading-none text-start">
         <span
-          className={`text-[13px] sm:text-[16px] font-semibold tracking-[0.05em] sm:tracking-[0.06em] transition-colors duration-300 ${
+          className={`sm:hidden text-[13px] font-semibold tracking-[0.01em] transition-colors duration-300 ${
+            isLight ? 'text-white' : 'text-[#0F8B80]'
+          }`}
+        >
+          Bendoubaj Optic
+        </span>
+        <span
+          className={`hidden sm:inline text-[16px] font-semibold tracking-[0.06em] transition-colors duration-300 ${
             isLight ? 'text-white' : 'text-[#0F8B80]'
           }`}
         >

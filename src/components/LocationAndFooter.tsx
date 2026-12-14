@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Clock, ExternalLink, MapPin, Navigation, Phone } from 'lucide-react';
+import React from 'react';
+import { Clock, ExternalLink, MapPin, Phone } from 'lucide-react';
 import type { Language } from '../types/store';
 import { TRANSLATIONS } from '../data/translations';
 import {
@@ -9,7 +9,7 @@ import {
   STORE_PHONE_LOCAL,
   WHATSAPP_NUMBER_INTL,
 } from '../utils/storeLogic';
-import { BrandLogo, BrandMarkSvg } from './BrandLogo';
+import { BrandLogo } from './BrandLogo';
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from './SocialIcons';
 import { ScrollReveal } from './ScrollReveal';
 
@@ -18,18 +18,22 @@ interface LocationAndFooterProps {
   onChangeLang: (lang: Language) => void;
 }
 
+const GOOGLE_MAPS_EMBED_URL =
+  'https://www.google.com/maps?q=Bendoubaj+optic+%26+optometry,+Avenue+Ennahda,+Bloc+1,+Chichaoua+41000,+Morocco&z=16&output=embed';
+
 export const LocationAndFooter: React.FC<LocationAndFooterProps> = ({ lang, onChangeLang }) => {
   const t = TRANSLATIONS[lang].location;
   const whatsappDirectUrl = `https://wa.me/${WHATSAPP_NUMBER_INTL}`;
-  const [showLiveMap, setShowLiveMap] = useState(false);
+  const localizedAddress =
+    lang === 'ar' ? t.addressAr : lang === 'en' ? t.addressEn : t.addressFr;
 
   return (
     <>
-      {/* SECTION: NOUS TROUVER */}
-      <section id="localisation" className="scroll-mt-20 bg-[#F7F6F2] py-16 lg:py-28 border-b border-[#E6E4DF]">
+      {/* SECTION: NOUS TROUVER (AVEC CARTE GOOGLE MAPS DIRECTEMENT VISIBLE) */}
+      <section id="localisation" className="scroll-mt-20 bg-[#F7F6F2] py-16 lg:py-24 border-b border-[#E6E4DF]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-stretch">
-            {/* Store Details */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            {/* Store Details Column */}
             <ScrollReveal className="lg:col-span-5 flex flex-col justify-between gap-8">
               <div>
                 <p className="text-[12px] font-medium tracking-[0.12em] uppercase text-[#C5A56A]">
@@ -47,13 +51,21 @@ export const LocationAndFooter: React.FC<LocationAndFooterProps> = ({ lang, onCh
                     <MapPin
                       className="w-[18px] h-[18px] text-[#0F8B80] shrink-0 mt-0.5"
                       strokeWidth={1.5}
+                      aria-hidden="true"
                     />
                     <div>
                       <dt className="font-semibold text-[#14171A]">{t.addressLabel}</dt>
-                      <dd className="mt-1.5 text-[#5A626A]" dir="rtl" lang="ar">
-                        {t.addressAr}
-                      </dd>
-                      <dd className="text-[#5A626A]">{t.addressFr}</dd>
+                      <dd className="mt-1.5 text-[#14171A] font-medium">{localizedAddress}</dd>
+                      {lang !== 'ar' && (
+                        <dd className="mt-0.5 text-[#5A626A]" dir="rtl" lang="ar">
+                          {t.addressAr}
+                        </dd>
+                      )}
+                      {lang === 'ar' && (
+                        <dd className="mt-0.5 text-[#5A626A]" dir="ltr" lang="fr">
+                          {t.addressFr}
+                        </dd>
+                      )}
                     </div>
                   </div>
 
@@ -61,6 +73,7 @@ export const LocationAndFooter: React.FC<LocationAndFooterProps> = ({ lang, onCh
                     <Clock
                       className="w-[18px] h-[18px] text-[#0F8B80] shrink-0 mt-0.5"
                       strokeWidth={1.5}
+                      aria-hidden="true"
                     />
                     <div>
                       <dt className="font-semibold text-[#14171A]">{t.hoursLabel}</dt>
@@ -74,6 +87,7 @@ export const LocationAndFooter: React.FC<LocationAndFooterProps> = ({ lang, onCh
                     <Phone
                       className="w-[18px] h-[18px] text-[#0F8B80] shrink-0 mt-0.5"
                       strokeWidth={1.5}
+                      aria-hidden="true"
                     />
                     <div>
                       <dt className="font-semibold text-[#14171A]">{t.phoneLabel}</dt>
@@ -93,14 +107,11 @@ export const LocationAndFooter: React.FC<LocationAndFooterProps> = ({ lang, onCh
 
               <div className="flex flex-wrap items-center gap-3.5 pt-6 border-t border-[#E6E4DF]">
                 <a
-                  href={GOOGLE_MAPS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={`tel:+${WHATSAPP_NUMBER_INTL}`}
                   className="min-h-[48px] inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white text-[14px] font-medium transition-colors whitespace-nowrap"
                 >
-                  <MapPin className="w-4 h-4" strokeWidth={1.5} />
-                  <span>{t.directionsBtn}</span>
-                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <Phone className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                  <span>{t.callBtn}</span>
                 </a>
 
                 <a
@@ -115,154 +126,34 @@ export const LocationAndFooter: React.FC<LocationAndFooterProps> = ({ lang, onCh
               </div>
             </ScrollReveal>
 
-            {/* Architectural Chichaoua Map Card (Instant Load + On-Demand Live Maps) */}
-            <ScrollReveal delayMs={110} className="lg:col-span-7 flex">
-              <div className="w-full min-h-[360px] lg:min-h-[440px] rounded-[16px] overflow-hidden border border-[#E6E4DF] bg-white shadow-luxury relative flex flex-col justify-between">
-                {showLiveMap ? (
-                  <iframe
-                    title="Localisation BENDOUBAJ OPTIC & OPTOMETRY — Avenue Ennahda, Bloc 1, Chichaoua 41000, Maroc"
-                    src="https://www.google.com/maps?q=Avenue+Ennahda+Bloc+1,+Chichaoua+41000,+Morocco&output=embed"
-                    className="w-full h-full min-h-[360px] lg:min-h-[440px] border-0"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                ) : (
-                  <div className="relative flex-1 w-full h-full min-h-[360px] lg:min-h-[440px] bg-[#F7F6F2] overflow-hidden flex items-center justify-center p-6">
-                    <svg
-                      viewBox="0 0 800 460"
-                      className="absolute inset-0 w-full h-full object-cover opacity-90"
-                      aria-hidden="true"
-                    >
-                      <rect width="800" height="460" fill="#F7F6F2" />
-                      <rect
-                        x="60"
-                        y="45"
-                        width="170"
-                        height="115"
-                        rx="12"
-                        fill="#FFFFFF"
-                        stroke="#E6E4DF"
-                        strokeWidth="1.2"
-                      />
-                      <rect
-                        x="275"
-                        y="45"
-                        width="215"
-                        height="115"
-                        rx="12"
-                        fill="#FFFFFF"
-                        stroke="#E6E4DF"
-                        strokeWidth="1.2"
-                      />
-                      <rect
-                        x="535"
-                        y="45"
-                        width="205"
-                        height="115"
-                        rx="12"
-                        fill="#FFFFFF"
-                        stroke="#E6E4DF"
-                        strokeWidth="1.2"
-                      />
-                      <rect
-                        x="60"
-                        y="215"
-                        width="170"
-                        height="165"
-                        rx="12"
-                        fill="#FFFFFF"
-                        stroke="#E6E4DF"
-                        strokeWidth="1.2"
-                      />
-                      <rect
-                        x="275"
-                        y="215"
-                        width="215"
-                        height="165"
-                        rx="12"
-                        fill="#E8F6F4"
-                        stroke="#0F8B80"
-                        strokeOpacity="0.3"
-                        strokeWidth="1.5"
-                      />
-                      <rect
-                        x="535"
-                        y="215"
-                        width="205"
-                        height="165"
-                        rx="12"
-                        fill="#FFFFFF"
-                        stroke="#E6E4DF"
-                        strokeWidth="1.2"
-                      />
-                      <line x1="0" y1="188" x2="800" y2="188" stroke="#FFFFFF" strokeWidth="22" />
-                      <line
-                        x1="0"
-                        y1="188"
-                        x2="800"
-                        y2="188"
-                        stroke="#C5A56A"
-                        strokeOpacity="0.4"
-                        strokeWidth="1.5"
-                        strokeDasharray="8 8"
-                      />
-                      <line x1="252" y1="0" x2="252" y2="460" stroke="#FFFFFF" strokeWidth="16" />
-                      <line x1="512" y1="0" x2="512" y2="460" stroke="#FFFFFF" strokeWidth="16" />
-                      <text
-                        x="115"
-                        y="192"
-                        fill="#5A626A"
-                        fontSize="12"
-                        fontWeight="600"
-                        letterSpacing="0.08em"
-                      >
-                        AVENUE ENNAHDA · شارع النهضة
-                      </text>
-                      <text x="565" y="192" fill="#8C949C" fontSize="11" fontWeight="500">
-                        CHICHAOUA 41000
-                      </text>
-                    </svg>
+            {/* Directly Visible Interactive Google Maps Embed + Complementary GPS Directions Button */}
+            <ScrollReveal delayMs={110} className="lg:col-span-7 flex flex-col gap-4">
+              <div
+                className="w-full h-[320px] md:h-[380px] rounded-[16px] border border-[#E6E4DF] overflow-hidden shadow-sm bg-white"
+                data-testid="google-maps-embed"
+              >
+                <iframe
+                  title="Localisation BENDOUBAJ OPTIC & OPTOMETRY — Avenue Ennahda, Bloc 1, Chichaoua 41000, Maroc"
+                  src={GOOGLE_MAPS_EMBED_URL}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  className="w-full h-full border-0"
+                />
+              </div>
 
-                    {/* Centered Boutique Pin Card */}
-                    <div className="relative z-10 max-w-sm w-full rounded-[16px] bg-white/95 backdrop-blur-xs border border-[#E6E4DF] shadow-luxury p-6 text-center">
-                      <div className="w-12 h-12 rounded-full bg-[#E8F6F4] mx-auto flex items-center justify-center">
-                        <BrandMarkSvg className="w-7 h-7" />
-                      </div>
-                      <p className="mt-3.5 text-[14px] font-semibold tracking-[0.04em] text-[#14171A]">
-                        BENDOUBAJ OPTIC &amp; OPTOMETRY
-                      </p>
-                      <p className="mt-1.5 text-[12px] text-[#5A626A]">{t.addressFr}</p>
-                      <p className="mt-0.5 text-[12px] text-[#5A626A]" dir="rtl" lang="ar">
-                        {t.addressAr}
-                      </p>
-
-                      <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-                        <a
-                          href={GOOGLE_MAPS_URL}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white text-[12px] font-medium transition-colors"
-                        >
-                          <Navigation className="w-3.5 h-3.5" strokeWidth={1.5} />
-                          <span>{t.directionsBtn}</span>
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => setShowLiveMap(true)}
-                          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E6E4DF] hover:border-[#0F8B80] bg-white text-[#14171A] text-[12px] font-medium transition-colors cursor-pointer"
-                        >
-                          <MapPin className="w-3.5 h-3.5 text-[#0F8B80]" strokeWidth={1.5} />
-                          <span>
-                            {lang === 'ar'
-                              ? 'عرض الخريطة التفاعلية'
-                              : lang === 'en'
-                                ? 'Load Interactive Map'
-                                : 'Charger Google Maps'}
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[13px] text-[#5A626A]">{localizedAddress}</p>
+                <a
+                  href={GOOGLE_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-[#E8F6F4] border border-[#E6E4DF] hover:border-[#0F8B80] text-[#14171A] hover:text-[#0B6E65] text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  <MapPin className="w-4 h-4 text-[#0F8B80]" strokeWidth={1.6} aria-hidden="true" />
+                  <span>{t.directionsBtn}</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-70" strokeWidth={1.6} aria-hidden="true" />
+                </a>
               </div>
             </ScrollReveal>
           </div>
@@ -284,6 +175,7 @@ export const LocationAndFooter: React.FC<LocationAndFooterProps> = ({ lang, onCh
                   “See the Beauty in All Things”
                 </span>
               </p>
+              <p className="mt-1.5 text-[12.5px] text-[#8C949C]">{localizedAddress}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-5 text-[14px] font-medium text-[#5A626A]">

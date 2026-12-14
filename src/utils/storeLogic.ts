@@ -564,11 +564,6 @@ const REASON_LABELS: Record<AppointmentReason, Record<Language, string>> = {
     ar: 'استشارة وتجربة الإطارات',
     en: 'Frame Styling & Fitting',
   },
-  contact_fitting: {
-    fr: 'Adaptation de lentilles de contact',
-    ar: 'ملاءمة العدسات اللاصقة',
-    en: 'Contact Lens Fitting',
-  },
   free_adjustment: {
     fr: 'Réglage ou entretien gratuit',
     ar: 'تعديل أو صيانة مجانية',

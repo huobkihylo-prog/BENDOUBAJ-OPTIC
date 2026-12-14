@@ -72,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({
             : 'bg-transparent border-b border-white/10'
         }`}
       >
-        <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-12 h-full flex items-center justify-between gap-1.5 sm:gap-4 lg:gap-8">
+        <div className="max-w-[1280px] mx-auto px-2.5 sm:px-6 lg:px-12 h-full flex items-center justify-between gap-1 sm:gap-4 lg:gap-8">
           {/* Zone 1: Official Compact Logo */}
           <a
             href="#top"
@@ -137,10 +137,10 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* Zone 3: Capsule FR | AR | EN Selector + Minimal Search & Bag Icons */}
-          <div className="flex items-center gap-1 sm:gap-3.5 shrink-0">
+          <div className="flex items-center gap-0.5 sm:gap-3.5 shrink-0">
             {/* Capsule FR | AR | EN with hairline dividers */}
             <div
-              className={`inline-flex items-center rounded-full border px-1.5 sm:px-3 py-1 text-[11px] sm:text-[12px] transition-all duration-300 ${
+              className={`inline-flex items-center rounded-full border px-1.5 sm:px-3 py-1 text-[10.5px] sm:text-[12px] transition-all duration-300 ${
                 isSolid
                   ? 'border-[#E6E4DF] bg-[#F7F6F2]'
                   : 'border-white/25 bg-white/12 backdrop-blur-md'
@@ -154,7 +154,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <React.Fragment key={code}>
                     {index > 0 && (
                       <span
-                        className={`mx-1 sm:mx-2 h-3 w-px transition-colors duration-300 ${
+                        className={`mx-0.5 sm:mx-2 h-3 w-px transition-colors duration-300 ${
                           isSolid ? 'bg-[#E6E4DF]' : 'bg-white/25'
                         }`}
                         aria-hidden="true"

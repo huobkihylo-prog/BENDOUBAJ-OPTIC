@@ -27,7 +27,6 @@ const PRIMARY_CATEGORIES: Array<ProductCategory | 'all'> = [
   'optical',
   'sunglasses',
   'lenses',
-  'contacts',
   'accessories',
   'all',
 ];
@@ -128,7 +127,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
                       ...filters,
                       category: cat,
                       shape:
-                        cat === 'lenses' || cat === 'contacts' || cat === 'accessories'
+                        cat === 'lenses' || cat === 'accessories'
                           ? 'all'
                           : filters.shape,
                     })

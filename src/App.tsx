@@ -167,7 +167,7 @@ export default function App() {
       ...prev,
       category,
       shape:
-        category === 'lenses' || category === 'contacts' || category === 'accessories'
+        category === 'lenses' || category === 'accessories'
           ? 'all'
           : prev.shape,
     }));

@@ -33,6 +33,12 @@ const GoogleGMark: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }
 
 export const GoogleReviewsSection: React.FC<GoogleReviewsSectionProps> = ({ lang }) => {
   const t = TRANSLATIONS[lang].reviews;
+  const ownerReplyPrefix =
+    lang === 'ar'
+      ? 'رد المالكة :'
+      : lang === 'en'
+        ? 'Owner response:'
+        : 'Réponse de la boutique :';
 
   return (
     <section
@@ -86,36 +92,65 @@ export const GoogleReviewsSection: React.FC<GoogleReviewsSectionProps> = ({ lang
           </a>
         </ScrollReveal>
 
-        {/* Clean 3-Card Client Reviews Grid */}
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Clean 2x2 Real Client Reviews Grid on Desktop, 1 Column on Mobile */}
+        <div
+          className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6"
+          data-testid="google-reviews-grid"
+        >
           {GOOGLE_REVIEWS.map((review, idx) => (
-            <ScrollReveal key={review.id} delayMs={idx * 90} className="flex">
+            <ScrollReveal key={review.id} delayMs={(idx % 2) * 90} className="flex">
               <article className="w-full rounded-[16px] bg-[#F7F6F2] border border-[#E6E4DF] p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:border-[#0F8B80]/40 hover:-translate-y-0.5">
                 <div>
-                  <div className="flex items-center gap-0.5" aria-label="5/5">
-                    {Array.from({ length: review.rating }).map((_, sIdx) => (
-                      <Star
-                        key={sIdx}
-                        className="w-4 h-4 fill-[#C5A56A] text-[#C5A56A]"
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                      />
-                    ))}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-1" aria-label="5/5">
+                      {Array.from({ length: review.rating }).map((_, sIdx) => (
+                        <Star
+                          key={sIdx}
+                          className="w-4 h-4 fill-[#C5A56A] text-[#C5A56A]"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                      ))}
+                      <span className="ms-1.5 text-[12px] font-semibold text-[#5A626A] tabular-price">
+                        5/5
+                      </span>
+                    </div>
+
+                    <span className="inline-flex items-center gap-1.5 text-[12px] text-[#5A626A] whitespace-nowrap">
+                      <GoogleGMark className="w-3.5 h-3.5 shrink-0" />
+                      <span>{review.sourceLabel[lang]}</span>
+                    </span>
                   </div>
 
-                  <p className="mt-4 text-[14.5px] text-[#14171A] leading-[1.7]">
-                    “{review.text[lang]}”
+                  <p
+                    className={`mt-4 text-[15px] leading-[1.7] ${
+                      review.isRatingOnly
+                        ? 'text-[#5A626A] italic'
+                        : 'text-[#14171A]'
+                    }`}
+                  >
+                    {review.isRatingOnly ? review.text[lang] : `“${review.text[lang]}”`}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-[#E6E4DF] flex items-center justify-between gap-3">
-                  <span className="text-[14px] font-semibold text-[#14171A]">
-                    {review.author[lang]}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-[12px] text-[#5A626A] whitespace-nowrap">
-                    <GoogleGMark className="w-3.5 h-3.5 shrink-0" />
-                    <span>{review.sourceLabel[lang]}</span>
-                  </span>
+                <div className="mt-5 pt-4 border-t border-[#E6E4DF] space-y-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-[14px] font-semibold text-[#14171A]">
+                      {review.author}
+                    </span>
+                    {review.authorMeta && (
+                      <span className="text-[12px] text-[#5A626A]">
+                        {review.authorMeta[lang]}
+                      </span>
+                    )}
+                  </div>
+
+                  {review.ownerReply && (
+                    <p className="text-[12.5px] text-[#5A626A] bg-white/80 border border-[#E6E4DF] rounded-[10px] px-3.5 py-2 leading-relaxed">
+                      <span className="font-medium text-[#0B6E65]">{ownerReplyPrefix}</span>{' '}
+                      <span dir="ltr">{review.ownerReply}</span>
+                    </p>
+                  )}
                 </div>
               </article>
             </ScrollReveal>

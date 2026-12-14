@@ -145,33 +145,31 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="relative z-10 flex-1 flex items-center">
           <div className="w-full max-w-[1280px] mx-auto px-6 lg:px-12 pt-28 sm:pt-32 pb-12">
             <div className="max-w-[760px] animate-rise-in">
-              {/* Eyebrow + Real-Time Chichaoua Opening Status */}
+              {/* Eyebrow + Real-Time Chichaoua Open-Only Badge */}
               <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
                 <p className="text-[11px] sm:text-[12px] font-medium uppercase tracking-[0.16em] text-white/85">
                   {t.locationLine}
                 </p>
 
-                <span
-                  aria-hidden="true"
-                  className="hidden sm:inline-block h-3 w-px bg-white/30"
-                />
+                {openStatus.isOpen && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="hidden sm:inline-block h-3 w-px bg-white/30"
+                    />
 
-                <span
-                  data-testid="store-open-status"
-                  className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12px] font-medium backdrop-blur-md border ${
-                    openStatus.isOpen
-                      ? 'bg-[#0F8B80]/25 border-[#85E6E1]/40 text-[#E8F6F4]'
-                      : 'bg-white/10 border-white/20 text-white/80'
-                  }`}
-                >
-                  <span
-                    className={`w-2 h-2 rounded-full shrink-0 ${
-                      openStatus.isOpen ? 'bg-[#34D399]' : 'bg-white/45'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span>{openStatus.isOpen ? t.openNow : t.closedNow}</span>
-                </span>
+                    <span
+                      data-testid="store-open-status"
+                      className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12px] font-medium backdrop-blur-md border bg-[#0F8B80]/25 border-[#85E6E1]/40 text-[#E8F6F4]"
+                    >
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0 bg-[#34D399]"
+                        aria-hidden="true"
+                      />
+                      <span>{t.openNow}</span>
+                    </span>
+                  </>
+                )}
               </div>
 
               {/* Editorial Luxury Display Headline */}

@@ -2,33 +2,32 @@ import type { LocalizedText } from '../types/store';
 
 export interface ClientReview {
   id: string;
-  /** Prénom ou nom affiché sur Google Maps */
-  author: LocalizedText;
-  /** Note sur 5 étoiles */
+  /** Nom réel du client sur Google Maps */
+  author: string;
+  /** Sous-titre optionnel (ex: Local Guide) */
+  authorMeta?: LocalizedText;
+  /** Note réelle sur 5 étoiles */
   rating: 5;
-  /** Date ou contexte discret (ex: Avis Google vérifié) */
+  /** Badge discret affiché sur la carte */
   sourceLabel: LocalizedText;
-  /** Texte de l'avis client — remplacez librement par vos vrais avis Google Maps mot pour mot */
+  /** Indique un avis composé uniquement d'une note 5 étoiles sans commentaire écrit */
+  isRatingOnly?: boolean;
+  /** Texte authentique de l'avis client (FR / AR / EN) */
   text: LocalizedText;
+  /** Réponse discrète du propriétaire (optionnelle) */
+  ownerReply?: string;
 }
 
 /**
  * ============================================================================
- * AVIS GOOGLE MAPS — BENDOUBAJ OPTIC & OPTOMETRY (CHICHAOUA)
+ * VRAIS AVIS GOOGLE MAPS 5★ — BENDOUBAJ OPTIC & OPTOMETRY (CHICHAOUA)
  * ============================================================================
- * Pour afficher vos vrais avis Google Maps mot pour mot :
- * Modifiez simplement `author` et `text` (fr / ar / en) dans le tableau ci-dessous.
- * Aucune autre modification n'est nécessaire : la grille et les langues se mettent
- * à jour automatiquement.
+ * 4 avis 100 % authentiques publiés sur la fiche Google Maps de la boutique.
  */
 export const GOOGLE_REVIEWS: ClientReview[] = [
   {
-    id: 'review-1',
-    author: {
-      fr: 'Salma E.',
-      ar: 'سلمى إ.',
-      en: 'Salma E.',
-    },
+    id: 'wafae-mouhsine',
+    author: 'Wafae Mouhsine',
     rating: 5,
     sourceLabel: {
       fr: 'Avis Google',
@@ -36,18 +35,30 @@ export const GOOGLE_REVIEWS: ClientReview[] = [
       en: 'Google Review',
     },
     text: {
-      fr: 'Accueil chaleureux et examen de la vue très précis avec Zayneb. Elle a pris le temps de m’aider à choisir une monture légère qui me va parfaitement. Je recommande vivement à Chichaoua.',
-      ar: 'استقبال رائع وفحص نظر دقيق جداً مع الأخصائية زينب. أخذت وقتها لمساعدتي في اختيار إطار خفيف ومناسب تماماً لملامحي. أنصح بهذا المتجر بكل ثقة في شيشاوة.',
-      en: 'Warm welcome and a very thorough eye examination with Zayneb. She took the time to help me choose a lightweight frame that fits seamlessly. Highly recommended in Chichaoua.',
+      fr: 'Une opticienne en or 💕 bcp de succès Inchaallah ...',
+      ar: 'أخصائية بصريات من ذهب 💕 أتمنى لكِ الكثير من النجاح إن شاء الله...',
+      en: 'A golden optician 💕 wishing you lots of success Inchaallah...',
+    },
+    ownerReply: 'Merci chère consœur',
+  },
+  {
+    id: 'kamal-khalis',
+    author: 'Kamal Khalis',
+    rating: 5,
+    sourceLabel: {
+      fr: 'Avis Google',
+      ar: 'تقييم جوجل',
+      en: 'Google Review',
+    },
+    text: {
+      fr: 'Une opticienne très compétente avec un excellent sens du service et un accueil agréable.',
+      ar: 'أخصائية بصريات كفؤة جداً، تتميز بحس ممتاز في الخدمة واستقبال لطيف.',
+      en: 'A very competent optician with an excellent sense of service and a pleasant welcome.',
     },
   },
   {
-    id: 'review-2',
-    author: {
-      fr: 'Youssef B.',
-      ar: 'يوسف ب.',
-      en: 'Youssef B.',
-    },
+    id: 'suuh-eg',
+    author: 'Suuh Eg',
     rating: 5,
     sourceLabel: {
       fr: 'Avis Google',
@@ -55,28 +66,31 @@ export const GOOGLE_REVIEWS: ClientReview[] = [
       en: 'Google Review',
     },
     text: {
-      fr: 'Boutique lumineuse et très propre, grand choix de montures modernes et verres anti-lumière bleue impeccables. Service rapide, professionnel et ajustement offert.',
-      ar: 'متجر مضيء وأنيق جداً، تشكيلة رائعة من الإطارات العصرية وعدسات الحماية من الضوء الأزرق ممتازة. خدمة سريعة واحترافية مع ضبط مجاني.',
-      en: 'Bright, spotless boutique with a curated collection of modern frames and crisp blue-light lenses. Fast, professional care with complimentary fitting.',
+      fr: 'La meilleure de toutes ❤️',
+      ar: 'الأفضل على الإطلاق ❤️',
+      en: 'The best of all ❤️',
     },
+    ownerReply: 'Thank you for your feedback.',
   },
   {
-    id: 'review-3',
-    author: {
-      fr: 'Khadija M.',
-      ar: 'خديجة م.',
-      en: 'Khadija M.',
+    id: 'farid-samir',
+    author: 'Farid Samir',
+    authorMeta: {
+      fr: 'Local Guide • 5/5',
+      ar: 'مرشد محلي • 5/5',
+      en: 'Local Guide • 5/5',
     },
     rating: 5,
+    isRatingOnly: true,
     sourceLabel: {
-      fr: 'Avis Google',
-      ar: 'تقييم جوجل',
-      en: 'Google Review',
+      fr: 'Note Google 5★',
+      ar: 'تقييم جوجل 5★',
+      en: 'Google Rating 5★',
     },
     text: {
-      fr: 'Excellente expérience pour les premières lunettes de mon fils : monture souple très résistante et beaucoup de douceur lors du contrôle de vue. Merci à toute l’équipe !',
-      ar: 'تجربة ممتازة لأول نظارة طبية لابني: إطار مرن ومقاوم جداً ولطف كبير أثناء فحص النظر. شكراً جزيلاً للأخصائية زينب!',
-      en: 'Wonderful experience for my son’s first pair of glasses: a durable flexible frame and such gentle, patient care during his eye check. Thank you!',
+      fr: 'Note 5 étoiles publiée sur Google.',
+      ar: 'تقييم 5 نجوم منشور على جوجل.',
+      en: '5-star rating published on Google.',
     },
   },
 ];

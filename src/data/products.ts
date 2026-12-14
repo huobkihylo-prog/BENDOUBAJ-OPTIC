@@ -42,7 +42,6 @@ export const BOUTIQUE_IMAGES = {
   travertineLenses: '/src/assets/images/travertine_optical_lenses_1797184242001.jpg',
   travertineSunglasses: '/src/assets/images/travertine_sunglasses_editorial_1797184242797.jpg',
   travertineCatEye: '/src/assets/images/travertine_cateye_optical_1797184241947.jpg',
-  travertineContacts: '/src/assets/images/travertine_contact_lenses_1797184245832.jpg',
   // Secondary studio shots
   opticalRoundAlt: '/src/assets/images/product_optical_frames_1797180944545.jpg',
   sunglassesAlt: '/src/assets/images/product_sunglasses_editorial_1797180944791.jpg',
@@ -410,63 +409,7 @@ export const PRODUCTS: Product[] = [
     material: { fr: 'Indice 1.6 Photochromique', ar: 'مؤشر 1.6 فوتوكروميك', en: '1.6 Index Photochromic' },
   },
 
-  // 4. LENTILLES DE CONTACT
-  {
-    id: 'cnt-hydra-monthly',
-    sku: 'BO-LEN-01',
-    category: 'contacts',
-    gender: 'unisex',
-    shape: 'none',
-    name: {
-      fr: 'Lentilles Mensuelles Silicone Hydrogel',
-      ar: 'عدسات لاصقة شهرية سيليكون هيدروجيل',
-      en: 'Monthly Silicone Hydrogel Contacts',
-    },
-    subtitle: {
-      fr: 'Boîte de 6 lentilles — Haute oxygénation',
-      ar: 'علبة من 6 عدسات — ترطيب وأكسجين عالي',
-      en: 'Box of 6 lenses — High breathability',
-    },
-    description: {
-      fr: 'Confort prolongé jusqu’à 14 heures grâce à une perméabilité maximale à l’oxygène. Adaptation personnalisée avec Zayneb Bendoubaj.',
-      ar: 'راحة تدوم طوال اليوم بفضل النفاذية العالية للأكسجين، مع إمكانية الملاءمة الشخصية في المتجر.',
-      en: 'Up to 14-hour hydrated comfort with high oxygen transmissibility. Personalized fitting available in store.',
-    },
-    priceDh: 290,
-    colors: [COLOR_PALETTE.crystal, COLOR_PALETTE.turquoise],
-    visualKind: 'photo',
-    imageUrl: BOUTIQUE_IMAGES.travertineContacts,
-    material: { fr: 'Silicone Hydrogel 48%', ar: 'سيليكون هيدروجيل 48%', en: '48% Silicone Hydrogel' },
-  },
-  {
-    id: 'cnt-daily-comfort',
-    sku: 'BO-LEN-02',
-    category: 'contacts',
-    gender: 'unisex',
-    shape: 'none',
-    name: {
-      fr: 'Lentilles Journalières Confort+',
-      ar: 'عدسات يومية فائقة الراحة',
-      en: 'Daily Comfort+ Contact Lenses',
-    },
-    subtitle: {
-      fr: 'Boîte de 30 lentilles — Sans entretien',
-      ar: 'علبة من 30 عدسة — استعمال يومي بدون محلول',
-      en: 'Box of 30 lenses — Zero maintenance',
-    },
-    description: {
-      fr: 'Hygiène irréprochable chaque matin, idéales pour le sport, les voyages ou un port occasionnel.',
-      ar: 'نظافة يومية مثالية، مناسبة للرياضة والسفر أو الاستعمال المتناوب مع النظارات.',
-      en: 'Fresh sterile lens every morning—ideal for travel, sports, or alternating effortlessly with your frames.',
-    },
-    priceDh: 340,
-    colors: [COLOR_PALETTE.crystal],
-    visualKind: 'photo',
-    imageUrl: BOUTIQUE_IMAGES.travertineContacts,
-    material: { fr: 'Hydrogel Hydratant', ar: 'هيدروجيل مرطب', en: 'Hydrating Hydrogel' },
-  },
-
-  // 5. ACCESSOIRES (also available as 1-click Cart Quick-Adds)
+  // 4. ACCESSOIRES (also available as 1-click Cart Quick-Adds)
   {
     id: 'acc-spray',
     sku: 'BO-ACC-01',

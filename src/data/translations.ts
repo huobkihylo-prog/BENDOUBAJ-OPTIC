@@ -11,7 +11,6 @@ export interface Translations {
     frames: string;
     lenses: string;
     news: string;
-    contactsAccessories: string;
     boutique: string;
     appointment: string;
     searchPlaceholder: string;
@@ -46,7 +45,6 @@ export interface Translations {
       optical: string;
       sunglasses: string;
       lenses: string;
-      contacts: string;
       accessories: string;
     };
     filters: {
@@ -237,6 +235,7 @@ export interface Translations {
     addressLabel: string;
     addressAr: string;
     addressFr: string;
+    addressEn: string;
     hoursLabel: string;
     hoursMonFri: string;
     hoursSat: string;
@@ -263,7 +262,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       frames: 'Montures',
       lenses: 'Verres',
       news: 'Actualités',
-      contactsAccessories: 'Lentilles & Accessoires',
       boutique: 'La Boutique',
       appointment: 'Rendez-vous',
       searchPlaceholder: 'Rechercher une monture, forme ou couleur…',
@@ -312,13 +310,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     catalog: {
       sectionTitle: 'Nos Collections',
       sectionSubtitle:
-        'Sélection de montures optiques, solaires, verres certifiés et lentilles.',
+        'Sélection de montures optiques, solaires, verres certifiés et accessoires.',
       categories: {
         all: 'Tout',
         optical: 'Montures',
         sunglasses: 'Solaires',
         lenses: 'Verres',
-        contacts: 'Lentilles',
         accessories: 'Accessoires',
       },
       filters: {
@@ -475,7 +472,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       eyebrow: 'VEILLE OPHTALMOLOGIE & OPTOMÉTRIE',
       title: 'Actualités Optique & Santé Visuelle',
       subtitle: 'Sélection automatique d’articles médicaux et optiques mis à jour en direct.',
-      readArticle: 'Lire l’article',
+      readArticle: 'Lire',
       refreshLabel: 'Actualiser les actualités',
       loadingLabel: 'Chargement des actualités santé visuelle',
       emptyTitle: 'Actualités momentanément indisponibles',
@@ -559,8 +556,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       eyebrow: 'Nous trouver à Chichaoua',
       title: 'Visitez la boutique',
       addressLabel: 'Adresse',
-      addressAr: 'شارع النهضة بلوك 1, Chichaoua 41000, Morocco',
+      addressAr: 'شارع النهضة، بلوك 1، شيشاوة 41000، المغرب',
       addressFr: 'Avenue Ennahda, Bloc 1, Chichaoua 41000, Maroc',
+      addressEn: 'Avenue Ennahda, Block 1, Chichaoua 41000, Morocco',
       hoursLabel: 'Horaires d’ouverture',
       hoursMonFri: 'Lundi – Vendredi : 09h00 – 14h00 | 16h00 – 20h00',
       hoursSat: 'Samedi : 09h00 – 14h00',
@@ -586,7 +584,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       frames: 'الإطارات',
       lenses: 'العدسات',
       news: 'الأخبار',
-      contactsAccessories: 'العدسات اللاصقة والإكسسوارات',
       boutique: 'المتجر',
       appointment: 'المواعيد',
       searchPlaceholder: 'ابحث عن إطار، شكل أو لون…',
@@ -635,13 +632,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     catalog: {
       sectionTitle: 'تشكيلاتنا',
       sectionSubtitle:
-        'اختر بين الإطارات الطبية، الشمسية، العدسات المعتمدة والعدسات اللاصقة.',
+        'اختر بين الإطارات الطبية، الشمسية، العدسات المعتمدة والإكسسوارات.',
       categories: {
         all: 'الكل',
         optical: 'الإطارات',
         sunglasses: 'شمسية',
         lenses: 'العدسات',
-        contacts: 'لاصقة',
         accessories: 'إكسسوارات',
       },
       filters: {
@@ -796,7 +792,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       eyebrow: 'مستجدات طب العيون والبصريات',
       title: 'أخبار طب العيون والبصريات',
       subtitle: 'مختارات تلقائية ومباشرة لأحدث المقالات الطبية ومستجدات صحة العين.',
-      readArticle: 'اقرأ المقال',
+      readArticle: 'اقرأ',
       refreshLabel: 'تحديث الأخبار',
       loadingLabel: 'جاري تحميل أخبار صحة العين',
       emptyTitle: 'الأخبار غير متاحة مؤقتاً',
@@ -880,14 +876,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       eyebrow: 'موقعنا في شيشاوة',
       title: 'زوروا متجرنا',
       addressLabel: 'العنوان',
-      addressAr: 'شارع النهضة بلوك 1، شيشاوة 41000، المغرب',
-      addressFr: 'Avenue Ennahda, Bloc 1, Chichaoua 41000, Morocco',
+      addressAr: 'شارع النهضة، بلوك 1، شيشاوة 41000، المغرب',
+      addressFr: 'Avenue Ennahda, Bloc 1, Chichaoua 41000, Maroc',
+      addressEn: 'Avenue Ennahda, Block 1, Chichaoua 41000, Morocco',
       hoursLabel: 'أوقات العمل',
       hoursMonFri: 'الإثنين – الجمعة : 09:00 – 14:00 | 16:00 – 20:00',
       hoursSat: 'السبت : 09:00 – 14:00',
       hoursSun: 'الأحد : مغلق',
       phoneLabel: 'الهاتف وواتساب',
-      directionsBtn: 'فتح الاتجاهات على الخريطة',
+      directionsBtn: 'فتح المسار',
       callBtn: 'اتصل على 0708034927',
       whatsappBtn: 'تواصل عبر واتساب',
       whatsappFloatLabel: 'تواصل مع زينب بندوباج عبر واتساب',
@@ -907,7 +904,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       frames: 'Frames',
       lenses: 'Lenses',
       news: 'News',
-      contactsAccessories: 'Contacts & Care',
       boutique: 'The Boutique',
       appointment: 'Appointment',
       searchPlaceholder: 'Search frames, shapes, or colors…',
@@ -956,13 +952,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     catalog: {
       sectionTitle: 'Our Collections',
       sectionSubtitle:
-        'Explore optical frames, sunglasses, certified lenses, and daily contacts.',
+        'Explore optical frames, sunglasses, certified lenses, and care essentials.',
       categories: {
         all: 'All',
         optical: 'Frames',
         sunglasses: 'Sunglasses',
         lenses: 'Lenses',
-        contacts: 'Contacts',
         accessories: 'Care',
       },
       filters: {
@@ -1119,7 +1114,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       eyebrow: 'OPHTHALMOLOGY & OPTOMETRY FEED',
       title: 'Eye Health & Optometry News',
       subtitle: 'Automatically curated medical and vision-care headlines updated live.',
-      readArticle: 'Read article',
+      readArticle: 'Read',
       refreshLabel: 'Refresh headlines',
       loadingLabel: 'Loading eye health headlines',
       emptyTitle: 'Headlines temporarily unavailable',
@@ -1186,7 +1181,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       fullNameLabel: 'Full Name',
       phoneLabel: 'Phone / WhatsApp',
       notesLabel: 'Note (optional)',
-      notesPlaceholder: 'e.g. prescription renewal or contact lens trial…',
+      notesPlaceholder: 'e.g. prescription renewal or visual discomfort…',
       submitBtn: 'Confirm Appointment',
       submittingBtn: 'Sending request…',
       confirmedTitle: 'Appointment Reserved',
@@ -1203,14 +1198,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       eyebrow: 'Visit Us in Chichaoua',
       title: 'Find the Boutique',
       addressLabel: 'Address',
-      addressAr: 'شارع النهضة بلوك 1, Chichaoua 41000, Morocco',
-      addressFr: 'Avenue Ennahda, Bloc 1, Chichaoua 41000, Morocco',
+      addressAr: 'شارع النهضة، بلوك 1، شيشاوة 41000، المغرب',
+      addressFr: 'Avenue Ennahda, Bloc 1, Chichaoua 41000, Maroc',
+      addressEn: 'Avenue Ennahda, Block 1, Chichaoua 41000, Morocco',
       hoursLabel: 'Opening Hours',
       hoursMonFri: 'Monday – Friday: 09:00 – 14:00 | 16:00 – 20:00',
       hoursSat: 'Saturday: 09:00 – 14:00',
       hoursSun: 'Sunday: Closed',
       phoneLabel: 'Phone & WhatsApp',
-      directionsBtn: 'Open Directions',
+      directionsBtn: 'Get Directions',
       callBtn: 'Call 0708034927',
       whatsappBtn: 'Message on WhatsApp',
       whatsappFloatLabel: 'Message Zayneb Bendoubaj on WhatsApp',

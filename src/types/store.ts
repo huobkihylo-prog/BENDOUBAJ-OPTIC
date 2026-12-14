@@ -10,7 +10,6 @@ export type ProductCategory =
   | 'optical'
   | 'sunglasses'
   | 'lenses'
-  | 'contacts'
   | 'accessories';
 
 export type Gender = 'women' | 'men' | 'kids' | 'unisex';
@@ -31,7 +30,6 @@ export type VisualKind =
   | 'svg-cat-eye'
   | 'svg-aviator'
   | 'svg-lens'
-  | 'svg-contacts'
   | 'svg-spray'
   | 'svg-case'
   | 'svg-cord';
@@ -120,7 +118,6 @@ export interface OrderConfirmation {
 export type AppointmentReason =
   | 'eye_exam'
   | 'frame_styling'
-  | 'contact_fitting'
   | 'free_adjustment';
 
 export interface AppointmentFormData {

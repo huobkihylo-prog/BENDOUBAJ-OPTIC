@@ -264,57 +264,6 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
           </svg>
         )}
 
-        {product.visualKind === 'svg-contacts' && (
-          <svg viewBox="0 0 240 160" className="w-full max-w-[186px] h-auto">
-            <rect
-              x="34"
-              y="34"
-              width="172"
-              height="92"
-              rx="16"
-              fill="#FFFFFF"
-              stroke="#E6E4DF"
-              strokeWidth="2"
-            />
-            <circle
-              cx="86"
-              cy="80"
-              r="28"
-              fill="#E8F6F4"
-              stroke="#0F8B80"
-              strokeWidth="1.8"
-            />
-            <circle
-              cx="154"
-              cy="80"
-              r="28"
-              fill="#E8F6F4"
-              stroke="#0F8B80"
-              strokeWidth="1.8"
-            />
-            <path
-              d="M72 74 Q86 60 100 74"
-              fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
-            <path
-              d="M140 74 Q154 60 168 74"
-              fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
-            <text x="86" y="102" textAnchor="middle" fill="#0B6E65" fontSize="9" fontWeight="600">
-              L
-            </text>
-            <text x="154" y="102" textAnchor="middle" fill="#0B6E65" fontSize="9" fontWeight="600">
-              R
-            </text>
-          </svg>
-        )}
-
         {product.visualKind === 'svg-spray' && (
           <svg viewBox="0 0 200 170" className="w-full max-w-[156px] h-auto">
             <rect x="86" y="22" width="28" height="20" rx="5" fill="#14171A" />
