@@ -3,6 +3,7 @@ import { BOUTIQUE_IMAGES } from '../data/products';
 
 interface BrandLogoProps {
   variant?: 'compact' | 'stacked';
+  tone?: 'default' | 'light';
   className?: string;
 }
 
@@ -10,7 +11,10 @@ interface BrandLogoProps {
  * Faithful vector rendition of the official BENDOUBAJ OPTIC & OPTOMETRY emblem:
  * Solid emerald turquoise (#0F8B80) stylized "B" embracing a luminous mint-cyan (#7CE6E0) optical eye.
  */
-export const BrandMarkSvg: React.FC<{ className?: string }> = ({ className = 'w-9 h-9' }) => (
+export const BrandMarkSvg: React.FC<{ className?: string; tone?: 'default' | 'light' }> = ({
+  className = 'w-9 h-9',
+  tone = 'default',
+}) => (
   <svg
     viewBox="0 0 64 64"
     fill="none"
@@ -21,23 +25,27 @@ export const BrandMarkSvg: React.FC<{ className?: string }> = ({ className = 'w-
     {/* Solid stylized B silhouette on the right */}
     <path
       d="M28 8H40C47.5 8 52 12.6 52 18.8C52 23 49.8 26.2 46.6 28.2C52.6 30.2 56 35 56 41.5C56 50.2 49 56 39 56H28V50.2C36 49.4 43.2 44.5 47.4 36.2C43.2 27.9 36 22.8 28 22V8Z"
-      fill="#0F8B80"
+      fill={tone === 'light' ? '#16B5A6' : '#0F8B80'}
     />
     {/* Upper & lower optical eyelids */}
     <path
       d="M7 36C14 25.5 29.5 23.5 42.5 34.5C40.6 36.4 39.2 37.8 38.4 38.6C28.8 28.8 16.5 28.6 7 36Z"
-      fill="#7CE6E0"
+      fill="#85E6E1"
     />
     <path
       d="M11 41.2C18.5 48.2 30.5 48.5 39.5 42.2C30.2 46 19.6 45.4 11 41.2Z"
-      fill="#7CE6E0"
+      fill="#85E6E1"
     />
     {/* Luminous mint iris */}
-    <circle cx="26.5" cy="36.5" r="7.4" fill="#7CE6E0" />
+    <circle cx="26.5" cy="36.5" r="7.4" fill="#85E6E1" />
   </svg>
 );
 
-export const BrandLogo: React.FC<BrandLogoProps> = ({ variant = 'compact', className = '' }) => {
+export const BrandLogo: React.FC<BrandLogoProps> = ({
+  variant = 'compact',
+  tone = 'default',
+  className = '',
+}) => {
   const [logoImgFailed, setLogoImgFailed] = useState(false);
 
   if (variant === 'stacked') {
@@ -70,15 +78,27 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ variant = 'compact', class
     );
   }
 
-  // Exact compact 2-line header lockup from Maquettes 2, 3 & 4
+  const isLight = tone === 'light';
+
+  // Exact compact 2-line header lockup with transparent-hero light tone support
   return (
-    <span className={`inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 select-none ${className}`}>
-      <BrandMarkSvg className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
+    <span
+      className={`inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 select-none ${className}`}
+    >
+      <BrandMarkSvg className="w-7 h-7 sm:w-9 sm:h-9 shrink-0" tone={tone} />
       <span className="flex flex-col leading-none text-start">
-        <span className="text-[14px] sm:text-[16px] font-semibold tracking-[0.06em] text-[#0F8B80]">
+        <span
+          className={`text-[13px] sm:text-[16px] font-semibold tracking-[0.05em] sm:tracking-[0.06em] transition-colors duration-300 ${
+            isLight ? 'text-white' : 'text-[#0F8B80]'
+          }`}
+        >
           BENDOUBAJ
         </span>
-        <span className="hidden sm:block mt-0.5 text-[9.5px] font-medium tracking-[0.14em] text-[#14171A] uppercase">
+        <span
+          className={`hidden sm:block mt-0.5 text-[9.5px] font-medium tracking-[0.14em] uppercase transition-colors duration-300 ${
+            isLight ? 'text-white/80' : 'text-[#14171A]'
+          }`}
+        >
           OPTIC &amp; OPTOMETRY
         </span>
       </span>

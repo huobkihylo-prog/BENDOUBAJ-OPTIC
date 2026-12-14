@@ -25,7 +25,18 @@ export interface Translations {
     subtitle: string;
     ctaCatalog: string;
     ctaAppointment: string;
+    openNow: string;
+    closedNow: string;
+    quickCall: string;
+    quickWhatsApp: string;
+    quickMaps: string;
+    scrollCue: string;
     reassurance: Array<{ title: string; detail: string }>;
+  };
+  editorialBanner: {
+    eyebrow: string;
+    invitation: string;
+    ctaBtn: string;
   };
   catalog: {
     sectionTitle: string;
@@ -248,9 +259,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       locationLine: 'OPTICIENNE OPTOMÉTRISTE • CHICHAOUA',
       title: 'Pour une meilleure vue.',
       subtitle:
-        'Montures sélectionnées, verres sur-mesure et accompagnement personnalisé par Zayneb Bendoubaj.',
+        'Montures sélectionnées, verres sur-mesure et accompagnement personnalisé par Zayneb Bendoubaj chez BENDOUBAJ OPTIC & OPTOMETRY.',
       ctaCatalog: 'Découvrir le catalogue',
       ctaAppointment: 'Prendre Rendez-vous',
+      openNow: 'Ouvert maintenant',
+      closedNow: 'Fermé',
+      quickCall: 'Appeler',
+      quickWhatsApp: 'WhatsApp',
+      quickMaps: 'Trouvez-nous (Maps)',
+      scrollCue: 'Défiler',
       reassurance: [
         {
           title: 'Paiement à la livraison',
@@ -269,6 +286,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           detail: 'Réglage, centrage et entretien offerts à Chichaoua',
         },
       ],
+    },
+    editorialBanner: {
+      eyebrow: 'BENDOUBAJ OPTIC & OPTOMETRY • CHICHAOUA',
+      invitation:
+        'Offrez à votre regard un examen de la vue complet et attentif avec Zayneb Bendoubaj, dans notre espace lumineux de l’Avenue Ennahda.',
+      ctaBtn: 'Réserver mon examen de la vue',
     },
     catalog: {
       sectionTitle: 'Nos Collections',
@@ -529,9 +552,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       locationLine: 'أخصائية البصريات وقياس النظر • شيشاوة',
       title: 'من أجل رؤية أفضل.',
       subtitle:
-        'إطارات مختارة بعناية، عدسات طبية مخصصة ومرافقة شخصية من الأخصائية زينب بندوباج.',
+        'إطارات مختارة بعناية، عدسات طبية مخصصة ومرافقة شخصية من الأخصائية زينب بندوباج في BENDOUBAJ OPTIC & OPTOMETRY.',
       ctaCatalog: 'اكتشف التشكيلة',
       ctaAppointment: 'حجز موعد',
+      openNow: 'مفتوح الآن',
+      closedNow: 'مغلق',
+      quickCall: 'اتصل بالمتجر',
+      quickWhatsApp: 'واتساب',
+      quickMaps: 'موقعنا (خرائط جوجل)',
+      scrollCue: 'تصفح للأسفل',
       reassurance: [
         {
           title: 'الدفع عند الاستلام',
@@ -550,6 +579,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           detail: 'تعديل مجاني وتنظيف احترافي في شيشاوة',
         },
       ],
+    },
+    editorialBanner: {
+      eyebrow: 'BENDOUBAJ OPTIC & OPTOMETRY • شيشاوة',
+      invitation:
+        'امنح عينيك فحص نظر دقيق ومرافقة شخصية مع الأخصائية زينب بندوباج في فضائنا المضيء بشارع النهضة.',
+      ctaBtn: 'احجز فحص النظر الآن',
     },
     catalog: {
       sectionTitle: 'تشكيلاتنا',
@@ -808,9 +843,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       locationLine: 'OPTICIAN & OPTOMETRIST • CHICHAOUA',
       title: 'For a clearer vision.',
       subtitle:
-        'Curated frames, tailored lenses, and personal optometric guidance by Zayneb Bendoubaj.',
+        'Curated eyewear, precision lenses, and personal optometric care by Zayneb Bendoubaj at BENDOUBAJ OPTIC & OPTOMETRY.',
       ctaCatalog: 'Explore Collection',
       ctaAppointment: 'Book Appointment',
+      openNow: 'Open now',
+      closedNow: 'Closed',
+      quickCall: 'Call Store',
+      quickWhatsApp: 'WhatsApp',
+      quickMaps: 'Find Us (Maps)',
+      scrollCue: 'Scroll',
       reassurance: [
         {
           title: 'Cash on Delivery',
@@ -829,6 +870,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           detail: 'Complimentary fitting and lifetime tune-ups in Chichaoua',
         },
       ],
+    },
+    editorialBanner: {
+      eyebrow: 'BENDOUBAJ OPTIC & OPTOMETRY • CHICHAOUA',
+      invitation:
+        'Experience a thorough clinical eye examination and bespoke frame styling with Zayneb Bendoubaj at our sunlit Avenue Ennahda boutique.',
+      ctaBtn: 'Book an Eye Examination',
     },
     catalog: {
       sectionTitle: 'Our Collections',

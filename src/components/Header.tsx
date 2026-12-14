@@ -26,6 +26,19 @@ export const Header: React.FC<HeaderProps> = ({
   const t = TRANSLATIONS[lang].nav;
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.scrollY >= 40 : false
+  );
+
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY >= 40;
+      setIsScrolled((prev) => (prev === next ? prev : next));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -47,66 +60,91 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
+  const isSolid = isScrolled || searchOpen;
+
   return (
     <>
-      <header className="sticky top-0 z-40 h-[76px] bg-white/90 backdrop-blur-md border-b border-[#E6E4DF]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 h-full flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
+      <header
+        data-scrolled={isSolid ? 'true' : 'false'}
+        className={`fixed top-0 inset-x-0 z-40 h-[76px] transition-all duration-300 ${
+          isSolid
+            ? 'bg-white/92 backdrop-blur-md border-b border-[#E6E4DF] shadow-[0_4px_24px_rgba(20,23,26,0.04)]'
+            : 'bg-transparent border-b border-white/10'
+        }`}
+      >
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-12 h-full flex items-center justify-between gap-1.5 sm:gap-4 lg:gap-8">
           {/* Zone 1: Official Compact Logo */}
           <a
             href="#top"
             className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F8B80] rounded-md"
             aria-label="BENDOUBAJ OPTIC & OPTOMETRY"
           >
-            <BrandLogo variant="compact" />
+            <BrandLogo variant="compact" tone={isSolid ? 'default' : 'light'} />
           </a>
 
           {/* Zone 2: Clean Navigation Links */}
           <nav
-            className="hidden lg:flex items-center gap-6 xl:gap-8 text-[14px] font-medium text-[#14171A]"
+            className={`hidden lg:flex items-center gap-6 xl:gap-8 text-[14px] font-medium transition-colors duration-300 ${
+              isSolid ? 'text-[#14171A]' : 'text-white/95'
+            }`}
             aria-label="Navigation principale"
           >
             <button
               type="button"
               onClick={() => navigateToSection('catalogue', 'optical')}
-              className="hover:text-[#0F8B80] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1"
+              className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1 ${
+                isSolid ? 'hover:text-[#0F8B80]' : 'hover:text-[#85E6E1]'
+              }`}
             >
               {t.frames}
             </button>
             <button
               type="button"
               onClick={() => navigateToSection('catalogue', 'lenses')}
-              className="hover:text-[#0F8B80] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1"
+              className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1 ${
+                isSolid ? 'hover:text-[#0F8B80]' : 'hover:text-[#85E6E1]'
+              }`}
             >
               {t.lenses}
             </button>
             <button
               type="button"
               onClick={() => navigateToSection('actualites')}
-              className="hover:text-[#0F8B80] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1"
+              className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1 ${
+                isSolid ? 'hover:text-[#0F8B80]' : 'hover:text-[#85E6E1]'
+              }`}
             >
               {t.news}
             </button>
             <button
               type="button"
               onClick={() => navigateToSection('boutique')}
-              className="hover:text-[#0F8B80] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1"
+              className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1 ${
+                isSolid ? 'hover:text-[#0F8B80]' : 'hover:text-[#85E6E1]'
+              }`}
             >
               {t.boutique}
             </button>
             <button
               type="button"
               onClick={() => navigateToSection('rendez-vous')}
-              className="hover:text-[#0F8B80] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1"
+              className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1 ${
+                isSolid ? 'hover:text-[#0F8B80]' : 'hover:text-[#85E6E1]'
+              }`}
             >
               {t.appointment}
             </button>
           </nav>
 
           {/* Zone 3: Capsule FR | AR | EN Selector + Minimal Search & Bag Icons */}
-          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            {/* Capsule FR | AR | EN with hairline dividers matching Maquettes 2, 3 & 4 */}
+          <div className="flex items-center gap-1 sm:gap-3.5 shrink-0">
+            {/* Capsule FR | AR | EN with hairline dividers */}
             <div
-              className="inline-flex items-center rounded-full border border-[#E6E4DF] bg-[#F7F6F2] px-2 sm:px-3 py-1 text-[11px] sm:text-[12px]"
+              className={`inline-flex items-center rounded-full border px-1.5 sm:px-3 py-1 text-[11px] sm:text-[12px] transition-all duration-300 ${
+                isSolid
+                  ? 'border-[#E6E4DF] bg-[#F7F6F2]'
+                  : 'border-white/25 bg-white/12 backdrop-blur-md'
+              }`}
               role="group"
               aria-label="Langue"
             >
@@ -115,16 +153,25 @@ export const Header: React.FC<HeaderProps> = ({
                 return (
                   <React.Fragment key={code}>
                     {index > 0 && (
-                      <span className="mx-1.5 sm:mx-2 h-3 w-px bg-[#E6E4DF]" aria-hidden="true" />
+                      <span
+                        className={`mx-1 sm:mx-2 h-3 w-px transition-colors duration-300 ${
+                          isSolid ? 'bg-[#E6E4DF]' : 'bg-white/25'
+                        }`}
+                        aria-hidden="true"
+                      />
                     )}
                     <button
                       type="button"
                       onClick={() => onChangeLang(code)}
                       aria-pressed={active}
                       className={`px-1 py-0.5 transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
-                        active
-                          ? 'text-[#14171A] font-semibold'
-                          : 'text-[#8C949C] hover:text-[#14171A] font-medium'
+                        isSolid
+                          ? active
+                            ? 'text-[#14171A] font-semibold'
+                            : 'text-[#8C949C] hover:text-[#14171A] font-medium'
+                          : active
+                            ? 'text-white font-semibold'
+                            : 'text-white/70 hover:text-white font-medium'
                       }`}
                     >
                       {code.toUpperCase()}
@@ -148,7 +195,11 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               aria-label={t.searchOpen}
               aria-expanded={searchOpen}
-              className="w-9 h-9 rounded-full hover:bg-[#F7F6F2] text-[#14171A] inline-flex items-center justify-center transition-colors duration-200 cursor-pointer shrink-0"
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center transition-colors duration-200 cursor-pointer shrink-0 ${
+                isSolid
+                  ? 'hover:bg-[#F7F6F2] text-[#14171A]'
+                  : 'hover:bg-white/15 text-white'
+              }`}
             >
               {searchOpen ? (
                 <X className="w-[18px] h-[18px]" strokeWidth={1.5} />
@@ -162,7 +213,11 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onOpenCart}
               aria-label={`${t.cartLabel} (${cartCount})`}
-              className="relative w-9 h-9 rounded-full hover:bg-[#F7F6F2] text-[#14171A] inline-flex items-center justify-center transition-colors duration-200 cursor-pointer shrink-0"
+              className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center transition-colors duration-200 cursor-pointer shrink-0 ${
+                isSolid
+                  ? 'hover:bg-[#F7F6F2] text-[#14171A]'
+                  : 'hover:bg-white/15 text-white'
+              }`}
             >
               <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.5} />
               {cartCount > 0 && (
@@ -181,7 +236,11 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setMobileMenuOpen(true)}
               aria-label={t.menuLabel}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden w-9 h-9 rounded-full hover:bg-[#F7F6F2] text-[#14171A] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className={`lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                isSolid
+                  ? 'hover:bg-[#F7F6F2] text-[#14171A]'
+                  : 'hover:bg-white/15 text-white'
+              }`}
             >
               <Menu className="w-[18px] h-[18px]" strokeWidth={1.5} />
             </button>

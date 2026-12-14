@@ -12,6 +12,7 @@ import type {
 import { TRANSLATIONS } from '../data/translations';
 import { filterProducts, formatPriceDh } from '../utils/storeLogic';
 import { ProductVisual } from './ProductVisual';
+import { ScrollReveal } from './ScrollReveal';
 
 interface CatalogSectionProps {
   lang: Language;
@@ -83,10 +84,10 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
   };
 
   return (
-    <section id="catalogue" className="bg-white py-16 lg:py-24 border-b border-[#E6E4DF]">
+    <section id="catalogue" className="scroll-mt-20 bg-white py-16 lg:py-24 border-b border-[#E6E4DF]">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
         {/* Editorial Heading matching Maquette 3 */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <h2 className="font-display text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium text-[#14171A] leading-[1.1]">
             {t.sectionTitle}
           </h2>
@@ -105,7 +106,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
               <ChevronDown className="w-4 h-4" strokeWidth={1.5} />
             )}
           </button>
-        </div>
+        </ScrollReveal>
 
         {/* Clean Category Pills + Quick Genre/Forme Filters on One Balanced Row (Maquette 3) */}
         <div className="mt-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -272,16 +273,14 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
             className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
             data-testid="product-grid"
           >
-            {filteredProducts.map((product) => {
+            {filteredProducts.map((product, idx) => {
               const activeColor = getProductActiveColor(product);
               const isConfigurableFrame =
                 product.category === 'optical' || product.category === 'sunglasses';
 
               return (
-                <article
-                  key={product.id}
-                  className="group rounded-[16px] bg-[#F7F6F2] border border-[#E6E4DF] overflow-hidden flex flex-col transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.012] hover:border-[#0F8B80]/35 hover:shadow-luxury-hover will-change-transform motion-reduce:transform-none"
-                >
+                <ScrollReveal key={product.id} delayMs={(idx % 3) * 75} className="flex">
+                  <article className="group w-full rounded-[16px] bg-[#F7F6F2] border border-[#E6E4DF] overflow-hidden flex flex-col transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.012] hover:border-[#0F8B80]/35 hover:shadow-luxury-hover will-change-transform motion-reduce:transform-none">
                   {/* 4:3 Studio Travertine Image Well */}
                   <button
                     type="button"
@@ -360,6 +359,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
                     </div>
                   </div>
                 </article>
+                </ScrollReveal>
               );
             })}
           </div>

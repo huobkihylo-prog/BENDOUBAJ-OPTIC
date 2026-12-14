@@ -3,6 +3,7 @@ import { ArrowUpRight, Newspaper, RefreshCw } from 'lucide-react';
 import type { Language } from '../types/store';
 import { TRANSLATIONS } from '../data/translations';
 import { fetchEyeHealthNews, formatNewsDate, type NewsArticle } from '../utils/newsFeed';
+import { ScrollReveal } from './ScrollReveal';
 
 interface EyeHealthNewsSectionProps {
   lang: Language;
@@ -73,7 +74,7 @@ export const EyeHealthNewsSection: React.FC<EyeHealthNewsSectionProps> = ({ lang
     >
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
         {/* Compact Editorial Header + Subtle Refresh Action */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="max-w-[58ch]">
             <p className="text-[11px] sm:text-[12px] font-medium uppercase tracking-[0.14em] text-[#5A626A]">
               {t.eyebrow}
@@ -103,7 +104,7 @@ export const EyeHealthNewsSection: React.FC<EyeHealthNewsSectionProps> = ({ lang
               aria-hidden="true"
             />
           </button>
-        </div>
+        </ScrollReveal>
 
         {/* Loading Skeleton State (3 Alabaster Cards) */}
         {status === 'loading' && (
@@ -172,13 +173,11 @@ export const EyeHealthNewsSection: React.FC<EyeHealthNewsSectionProps> = ({ lang
             className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
             data-testid="eye-news-grid"
           >
-            {articles.map((article) => {
+            {articles.map((article, idx) => {
               const formattedDate = formatNewsDate(article.pubDate, lang);
               return (
-                <article
-                  key={article.id}
-                  className="group rounded-[16px] bg-[#F7F6F2] border border-[#E6E4DF] p-6 flex flex-col justify-between gap-5 transition-all duration-300 hover:border-[#0F8B80]/45 hover:shadow-luxury"
-                >
+                <ScrollReveal key={article.id} delayMs={(idx % 3) * 75} className="flex">
+                  <article className="group w-full rounded-[16px] bg-[#F7F6F2] border border-[#E6E4DF] p-6 flex flex-col justify-between gap-5 transition-all duration-300 hover:border-[#0F8B80]/45 hover:shadow-luxury">
                   <div>
                     {/* Top Row: Mint Publisher Badge + Formatted Date */}
                     <div className="flex items-center justify-between gap-3">
@@ -233,6 +232,7 @@ export const EyeHealthNewsSection: React.FC<EyeHealthNewsSectionProps> = ({ lang
                     </a>
                   </div>
                 </article>
+                </ScrollReveal>
               );
             })}
           </div>

@@ -22,6 +22,7 @@ import {
   type ValidationErrors,
 } from '../utils/storeLogic';
 import { buildAppointmentWeb3FormsPayload, submitWeb3Form } from '../utils/web3forms';
+import { ScrollReveal } from './ScrollReveal';
 
 interface BoutiqueAndBookingSectionProps {
   lang: Language;
@@ -180,7 +181,7 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
         {/* Exact 2-Column Split matching Maquette 4 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* LEFT COLUMN: Real Optometry Space Photo + Zayneb Bendoubaj Profile & Exact Hours */}
-          <div className="lg:col-span-6">
+          <ScrollReveal className="lg:col-span-6">
             <div className="aspect-[4/3] rounded-[16px] overflow-hidden bg-[#F7F6F2] border border-[#E6E4DF]">
               <img
                 src={BOUTIQUE_IMAGES.examRoom}
@@ -241,10 +242,11 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
                 {tb.bio2}
               </p>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* RIGHT COLUMN: Alabaster Appointment Booking Card matching Maquette 4 */}
           <div id="rendez-vous" className="lg:col-span-6 scroll-mt-24">
+            <ScrollReveal delayMs={100}>
             <div className="rounded-[20px] bg-[#F7F6F2] border border-[#E6E4DF] p-6 sm:p-9 lg:p-10">
               <h3 className="font-display text-[clamp(1.85rem,3vw,2.45rem)] font-medium text-[#14171A] leading-[1.12]">
                 {tr.title}
@@ -564,6 +566,7 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
                 </form>
               )}
             </div>
+            </ScrollReveal>
           </div>
         </div>
       </div>

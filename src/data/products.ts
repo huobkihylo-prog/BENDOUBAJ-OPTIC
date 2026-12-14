@@ -1,12 +1,27 @@
 import type { ColorOption, Product } from '../types/store';
 
+/**
+ * Full-screen FHD/4K editorial background photograph for the Hero section.
+ * Replace this path/URL at any time with your own 4K boutique photograph.
+ */
+export const HERO_BG_IMAGE = '/src/assets/images/hero_optical_luxury_1797249642287.jpg';
+
+/**
+ * Full-screen editorial parallax banner photograph ("See the Beauty in All Things").
+ */
+export const EDITORIAL_BANNER_BG_IMAGE =
+  '/src/assets/images/editorial_vision_banner_1797249641869.jpg';
+
 export const BOUTIQUE_IMAGES = {
   // Real attached boutique assets
   logo: '/assets/aistudio/images_08c5905b.jpg',
   interior: '/assets/aistudio/AF1QipPBH_H-tgQvwk2rB0yvT4y1IecdfhN3wiRiI7hhw408-h544-k-no_93b2b080.jpeg',
   facade: '/assets/aistudio/OIP_0de426a8.webp',
   examRoom: '/assets/aistudio/AF1QipM7NJtpEg8fiy69mFhK9diPgiBgU7RUj-SOcrTQw1920-h1080-k-no_97438999.jpeg',
-  // Newly generated cohesive travertine studio photography matching Maquettes 2 & 3
+  // Full-screen campaign photography
+  heroBg: HERO_BG_IMAGE,
+  editorialBanner: EDITORIAL_BANNER_BG_IMAGE,
+  // Cohesive travertine studio photography matching Maquettes 2 & 3
   travertineTortoise: '/src/assets/images/travertine_tortoise_optical_1797184239817.jpg',
   travertineCrystal: '/src/assets/images/travertine_crystal_optical_1797184241232.jpg',
   travertineLenses: '/src/assets/images/travertine_optical_lenses_1797184242001.jpg',

@@ -316,6 +316,83 @@ export function getUpcomingDates(baseDate: Date, daysCount = 14): DayAvailabilit
   return result;
 }
 
+export interface BoutiqueOpenStatus {
+  isOpen: boolean;
+  dayOfWeek: number;
+  minutesSinceMidnight: number;
+}
+
+const WEEKDAY_TO_INDEX: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+/**
+ * Pure schedule check for BENDOUBAJ OPTIC & OPTOMETRY (Chichaoua):
+ * - Monday–Friday: 09:00–14:00 and 16:00–20:00
+ * - Saturday: 09:00–14:00
+ * - Sunday: Closed
+ */
+export function getBoutiqueOpenStatusFromParts(
+  dayOfWeek: number,
+  hours: number,
+  minutes: number
+): BoutiqueOpenStatus {
+  const minutesSinceMidnight = hours * 60 + minutes;
+  const inMorning = minutesSinceMidnight >= 9 * 60 && minutesSinceMidnight < 14 * 60;
+  const inAfternoon = minutesSinceMidnight >= 16 * 60 && minutesSinceMidnight < 20 * 60;
+
+  let isOpen = false;
+  if (dayOfWeek >= 1 && dayOfWeek <= 5) {
+    isOpen = inMorning || inAfternoon;
+  } else if (dayOfWeek === 6) {
+    isOpen = inMorning;
+  }
+
+  return { isOpen, dayOfWeek, minutesSinceMidnight };
+}
+
+export function isBoutiqueOpenNow(date: Date = new Date()): BoutiqueOpenStatus {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Africa/Casablanca',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(date);
+
+    const weekdayStr = parts.find((p) => p.type === 'weekday')?.value ?? '';
+    const hourVal = Number(parts.find((p) => p.type === 'hour')?.value ?? NaN);
+    const minuteVal = Number(parts.find((p) => p.type === 'minute')?.value ?? NaN);
+
+    if (
+      weekdayStr in WEEKDAY_TO_INDEX &&
+      Number.isFinite(hourVal) &&
+      Number.isFinite(minuteVal)
+    ) {
+      return getBoutiqueOpenStatusFromParts(
+        WEEKDAY_TO_INDEX[weekdayStr],
+        hourVal % 24,
+        minuteVal
+      );
+    }
+  } catch {
+    // Fallback to local wall clock if Intl timeZone is unavailable
+  }
+
+  return getBoutiqueOpenStatusFromParts(
+    date.getDay(),
+    date.getHours(),
+    date.getMinutes()
+  );
+}
+
 export function formatPriceDh(amount: number, lang: Language): string {
   const formatted = new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'fr-MA', {
     maximumFractionDigits: 0,

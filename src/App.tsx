@@ -15,6 +15,7 @@ import { HeroSection } from './components/HeroSection';
 import { CatalogSection } from './components/CatalogSection';
 import { LensConfiguratorModal } from './components/LensConfiguratorModal';
 import { CartDrawer } from './components/CartDrawer';
+import { EditorialBannerSection } from './components/EditorialBannerSection';
 import { EyeHealthNewsSection } from './components/EyeHealthNewsSection';
 import { BoutiqueAndBookingSection } from './components/BoutiqueAndBookingSection';
 import { LocationAndFooter } from './components/LocationAndFooter';
@@ -205,6 +206,11 @@ export default function App() {
           onFiltersChange={setFilters}
           onSelectProduct={(product, color) => setConfiguringProduct({ product, color })}
           onQuickAddProduct={handleQuickAddProduct}
+        />
+
+        <EditorialBannerSection
+          lang={lang}
+          onBookAppointment={() => scrollToId('rendez-vous')}
         />
 
         <EyeHealthNewsSection lang={lang} />

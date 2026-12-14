@@ -11,6 +11,7 @@ import {
 } from '../utils/storeLogic';
 import { BrandLogo, BrandMarkSvg } from './BrandLogo';
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from './SocialIcons';
+import { ScrollReveal } from './ScrollReveal';
 
 interface LocationAndFooterProps {
   lang: Language;
@@ -25,11 +26,11 @@ export const LocationAndFooter: React.FC<LocationAndFooterProps> = ({ lang, onCh
   return (
     <>
       {/* SECTION: NOUS TROUVER */}
-      <section id="localisation" className="bg-[#F7F6F2] py-16 lg:py-28 border-b border-[#E6E4DF]">
+      <section id="localisation" className="scroll-mt-20 bg-[#F7F6F2] py-16 lg:py-28 border-b border-[#E6E4DF]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-stretch">
             {/* Store Details */}
-            <div className="lg:col-span-5 flex flex-col justify-between gap-8">
+            <ScrollReveal className="lg:col-span-5 flex flex-col justify-between gap-8">
               <div>
                 <p className="text-[12px] font-medium tracking-[0.12em] uppercase text-[#C5A56A]">
                   {t.eyebrow}
@@ -112,10 +113,10 @@ export const LocationAndFooter: React.FC<LocationAndFooterProps> = ({ lang, onCh
                   <span>{t.whatsappBtn}</span>
                 </a>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Architectural Chichaoua Map Card (Instant Load + On-Demand Live Maps) */}
-            <div className="lg:col-span-7 flex">
+            <ScrollReveal delayMs={110} className="lg:col-span-7 flex">
               <div className="w-full min-h-[360px] lg:min-h-[440px] rounded-[16px] overflow-hidden border border-[#E6E4DF] bg-white shadow-luxury relative flex flex-col justify-between">
                 {showLiveMap ? (
                   <iframe
@@ -263,7 +264,7 @@ export const LocationAndFooter: React.FC<LocationAndFooterProps> = ({ lang, onCh
                   </div>
                 )}
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>

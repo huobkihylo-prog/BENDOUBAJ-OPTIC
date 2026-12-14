@@ -8,6 +8,7 @@ import {
   COD_DELIVERY_FEE_DH,
   filterProducts,
   getAvailableSlotsForDate,
+  getBoutiqueOpenStatusFromParts,
   NON_PRESCRIPTION_BLUE_LIGHT_PRICE_DH,
   validateAppointmentForm,
   validateCheckoutForm,
@@ -77,6 +78,25 @@ test('appointment schedule follows exact Chichaoua boutique opening hours', () =
   const sunday = getAvailableSlotsForDate('2026-12-20');
   assert.equal(sunday.isClosed, true);
   assert.equal(sunday.allSlots.length, 0);
+});
+
+test('real-time boutique open/closed status matches exact Chichaoua hours', () => {
+  // Monday (1)
+  assert.equal(getBoutiqueOpenStatusFromParts(1, 8, 59).isOpen, false);
+  assert.equal(getBoutiqueOpenStatusFromParts(1, 9, 0).isOpen, true);
+  assert.equal(getBoutiqueOpenStatusFromParts(1, 13, 59).isOpen, true);
+  assert.equal(getBoutiqueOpenStatusFromParts(1, 14, 0).isOpen, false);
+  assert.equal(getBoutiqueOpenStatusFromParts(1, 15, 30).isOpen, false);
+  assert.equal(getBoutiqueOpenStatusFromParts(1, 16, 0).isOpen, true);
+  assert.equal(getBoutiqueOpenStatusFromParts(1, 19, 59).isOpen, true);
+  assert.equal(getBoutiqueOpenStatusFromParts(1, 20, 0).isOpen, false);
+
+  // Saturday (6): 09:00-14:00 only
+  assert.equal(getBoutiqueOpenStatusFromParts(6, 11, 15).isOpen, true);
+  assert.equal(getBoutiqueOpenStatusFromParts(6, 16, 30).isOpen, false);
+
+  // Sunday (0): always closed
+  assert.equal(getBoutiqueOpenStatusFromParts(0, 10, 30).isOpen, false);
 });
 
 test('catalog filters match category, shape, gender, color, price, and Arabic search query', () => {
