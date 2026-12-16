@@ -21,6 +21,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { EditorialBannerSection } from './components/EditorialBannerSection';
 import { EyeHealthNewsSection } from './components/EyeHealthNewsSection';
 import { BoutiqueAndBookingSection } from './components/BoutiqueAndBookingSection';
+import { InstagramGallerySection } from './components/InstagramGallerySection';
 import { GoogleReviewsSection } from './components/GoogleReviewsSection';
 import { LocationAndFooter } from './components/LocationAndFooter';
 
@@ -243,6 +244,8 @@ export default function App() {
           lang={lang}
           onBookAppointment={() => scrollToId('rendez-vous')}
         />
+
+        <InstagramGallerySection lang={lang} />
 
         <EyeHealthNewsSection lang={lang} />
 

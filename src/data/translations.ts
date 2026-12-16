@@ -185,6 +185,15 @@ export interface Translations {
     ctaFrames: string;
     ctaAppointment: string;
   };
+  instagram: {
+    title: string;
+    followBtn: string;
+    prevAria: string;
+    nextAria: string;
+    viewPostLabel: string;
+    reelLabel: string;
+    postLabel: string;
+  };
   reviews: {
     eyebrow: string;
     title: string;
@@ -502,6 +511,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ],
       ctaFrames: 'Voir les montures enfants',
       ctaAppointment: 'Prendre rendez-vous enfant',
+    },
+    instagram: {
+      title: 'Sur notre Instagram',
+      followBtn: 'Suivre sur Instagram',
+      prevAria: 'Publications précédentes',
+      nextAria: 'Publications suivantes',
+      viewPostLabel: 'Voir sur Instagram',
+      reelLabel: 'Reel',
+      postLabel: 'Publication',
     },
     reviews: {
       eyebrow: 'CONFIANCE & SATISFACTION À CHICHAOUA',
@@ -822,6 +840,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ],
       ctaFrames: 'استكشف نظارات الأطفال',
       ctaAppointment: 'حجز موعد لطفلك',
+    },
+    instagram: {
+      title: 'جديدنا على إنستغرام',
+      followBtn: 'تابعنا على إنستغرام',
+      prevAria: 'المنشورات السابقة',
+      nextAria: 'المنشورات التالية',
+      viewPostLabel: 'عرض على إنستغرام',
+      reelLabel: 'ريلز',
+      postLabel: 'منشور',
     },
     reviews: {
       eyebrow: 'ثقة ورضا عملائنا في شيشاوة',
@@ -1144,6 +1171,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ],
       ctaFrames: "Browse Kids' Frames",
       ctaAppointment: "Book a Kids' Exam",
+    },
+    instagram: {
+      title: 'On Our Instagram',
+      followBtn: 'Follow on Instagram',
+      prevAria: 'Previous posts',
+      nextAria: 'Next posts',
+      viewPostLabel: 'View on Instagram',
+      reelLabel: 'Reel',
+      postLabel: 'Post',
     },
     reviews: {
       eyebrow: 'TRUSTED BY FAMILIES IN CHICHAOUA',

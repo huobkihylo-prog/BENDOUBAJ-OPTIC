@@ -180,6 +180,36 @@ html[dir="rtl"] .animate-slide-in-start {
   animation: welcomeSlowZoom 3.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.instagram-carousel-card .instagram-media,
+.instagram-carousel-card iframe.instagram-media,
+.instagram-carousel-card iframe.instagram-media-rendered {
+  margin: 0 !important;
+  width: 100% !important;
+  min-width: 326px !important;
+  max-width: 340px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.instagram-carousel-track {
+  scrollbar-width: thin;
+  scrollbar-color: #D7D4CE transparent;
+}
+
+.instagram-carousel-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.instagram-carousel-track::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.instagram-carousel-track::-webkit-scrollbar-thumb {
+  background-color: #D7D4CE;
+  border-radius: 9999px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
