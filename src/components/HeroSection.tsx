@@ -14,7 +14,6 @@ import { HERO_BG_IMAGE } from '../data/products';
 import {
   GOOGLE_MAPS_URL,
   isBoutiqueOpenNow,
-  STORE_PHONE_LOCAL,
   WHATSAPP_NUMBER_INTL,
 } from '../utils/storeLogic';
 import { WhatsAppIcon } from './SocialIcons';
@@ -234,12 +233,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     <span className="w-8 h-8 rounded-full bg-white/15 group-hover:bg-[#0F8B80] inline-flex items-center justify-center transition-colors shrink-0">
                       <Phone className="w-4 h-4 text-white" strokeWidth={1.6} aria-hidden="true" />
                     </span>
-                    <span className="whitespace-nowrap">
-                      {t.quickCall} •{' '}
-                      <span dir="ltr" className="tabular-price font-semibold">
-                        {STORE_PHONE_LOCAL}
-                      </span>
-                    </span>
+                    <span className="whitespace-nowrap">{t.quickCall}</span>
                   </a>
 
                   {/* 2. Official WhatsApp */}
