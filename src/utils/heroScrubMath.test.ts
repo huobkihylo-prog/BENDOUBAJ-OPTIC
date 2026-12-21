@@ -8,6 +8,7 @@ import {
   INTRO_FADEOUT_END_PROGRESS,
   isHeroCtaInteractive,
   LAYER1_END_PROGRESS,
+  OUTRO_FADEIN_END_PROGRESS,
   OUTRO_FADEIN_START_PROGRESS,
 } from './heroScrubMath';
 
@@ -33,12 +34,13 @@ test('Layer 2 holds at 0 before 58% and scrubs cleanly from 58% to 100%', () => 
   assert.equal(computeLayer2Time(0.8, 0), 0);
 });
 
-test('Overlay thresholds honor intro < 28%, handoff 58%–72%, and outro CTA >= 76%', () => {
-  assert.ok(INTRO_FADEOUT_END_PROGRESS < 0.28);
+test('Overlay thresholds honor intro < 20%, handoff 58%–72%, and outro CTA 78%–92%', () => {
+  assert.ok(INTRO_FADEOUT_END_PROGRESS < 0.20);
   assert.equal(HANDOFF_START_PROGRESS, 0.58);
   assert.equal(HANDOFF_END_PROGRESS, 0.72);
-  assert.equal(OUTRO_FADEIN_START_PROGRESS, 0.76);
-  assert.equal(isHeroCtaInteractive(0.75), false);
-  assert.equal(isHeroCtaInteractive(0.76), true);
-  assert.equal(isHeroCtaInteractive(0.95), true);
+  assert.equal(OUTRO_FADEIN_START_PROGRESS, 0.78);
+  assert.equal(OUTRO_FADEIN_END_PROGRESS, 0.92);
+  assert.equal(isHeroCtaInteractive(0.77), false);
+  assert.equal(isHeroCtaInteractive(0.78), true);
+  assert.equal(isHeroCtaInteractive(0.92), true);
 });

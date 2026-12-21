@@ -7,8 +7,9 @@
 export const LAYER1_END_PROGRESS = 0.72;
 export const HANDOFF_START_PROGRESS = 0.58;
 export const HANDOFF_END_PROGRESS = 0.72;
-export const INTRO_FADEOUT_END_PROGRESS = 0.27;
-export const OUTRO_FADEIN_START_PROGRESS = 0.76;
+export const INTRO_FADEOUT_END_PROGRESS = 0.19;
+export const OUTRO_FADEIN_START_PROGRESS = 0.78;
+export const OUTRO_FADEIN_END_PROGRESS = 0.92;
 
 export function clamp01(value: number): number {
   if (!Number.isFinite(value)) return 0;

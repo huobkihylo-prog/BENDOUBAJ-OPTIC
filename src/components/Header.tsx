@@ -12,6 +12,7 @@ interface HeaderProps {
   searchQuery: string;
   onSearchChange: (q: string) => void;
   onSelectCategoryNav: (category: ProductCategory | 'all') => void;
+  isOverHero?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -22,23 +23,11 @@ export const Header: React.FC<HeaderProps> = ({
   searchQuery,
   onSearchChange,
   onSelectCategoryNav,
+  isOverHero = false,
 }) => {
   const t = TRANSLATIONS[lang].nav;
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.scrollY >= 40 : false
-  );
-
-  useEffect(() => {
-    const onScroll = () => {
-      const next = window.scrollY >= 40;
-      setIsScrolled((prev) => (prev === next ? prev : next));
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -60,16 +49,16 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  const isSolid = isScrolled || searchOpen;
+  const isSolid = !isOverHero || searchOpen;
 
   return (
     <>
       <header
         data-scrolled={isSolid ? 'true' : 'false'}
-        className={`fixed top-0 inset-x-0 z-[999] h-[76px] transition-all duration-300 ${
+        className={`fixed top-0 inset-x-0 z-[999] h-[76px] transition-[background-color,backdrop-filter,color,border-color,box-shadow] duration-500 ease-in-out ${
           isSolid
-            ? 'bg-white/92 backdrop-blur-md border-b border-[#E6E4DF] shadow-[0_4px_24px_rgba(20,23,26,0.04)]'
-            : 'bg-transparent border-b border-white/10'
+            ? 'bg-white/92 backdrop-blur-md border-b border-[#E6E4DF] shadow-[0_4px_24px_rgba(20,23,26,0.04)] text-[#14171A]'
+            : 'bg-transparent border-b border-transparent shadow-none text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.45)]'
         }`}
       >
         <div className="max-w-[1280px] mx-auto px-2.5 sm:px-6 lg:px-12 h-full flex items-center justify-between gap-1 sm:gap-4 lg:gap-8">

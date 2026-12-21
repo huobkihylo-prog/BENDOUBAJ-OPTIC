@@ -84,6 +84,7 @@ export default function App() {
   } | null>(null);
 
   const [cartOpen, setCartOpen] = useState(false);
+  const [heroExited, setHeroExited] = useState(false);
 
   const [requestedBookingReason, setRequestedBookingReason] = useState<{
     reason: AppointmentReason;
@@ -217,6 +218,7 @@ export default function App() {
         searchQuery={filters.searchQuery}
         onSearchChange={(searchQuery) => setFilters((prev) => ({ ...prev, searchQuery }))}
         onSelectCategoryNav={handleSelectCategoryNav}
+        isOverHero={!heroExited}
       />
 
       <main>
@@ -224,6 +226,7 @@ export default function App() {
           lang={lang}
           onExploreCatalog={() => scrollToId('catalogue')}
           onBookAppointment={() => scrollToId('rendez-vous')}
+          onHeroExitChange={setHeroExited}
         />
 
         <CatalogSection
