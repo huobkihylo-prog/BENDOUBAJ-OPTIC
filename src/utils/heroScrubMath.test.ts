@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   computeLayer1Time,
   computeLayer2Time,
+  getHeroScrollConfig,
   HANDOFF_END_PROGRESS,
   HANDOFF_START_PROGRESS,
   INTRO_FADEOUT_END_PROGRESS,
@@ -10,6 +11,7 @@ import {
   LAYER1_END_PROGRESS,
   OUTRO_FADEIN_END_PROGRESS,
   OUTRO_FADEIN_START_PROGRESS,
+  shouldSeekVideoFrame,
 } from './heroScrubMath';
 
 test('Layer 1 scrubs cleanly from 0% to 72% and clamps after 72%', () => {
@@ -43,4 +45,36 @@ test('Overlay thresholds honor intro < 20%, handoff 58%–72%, and outro CTA 78%
   assert.equal(isHeroCtaInteractive(0.77), false);
   assert.equal(isHeroCtaInteractive(0.78), true);
   assert.equal(isHeroCtaInteractive(0.92), true);
+});
+
+test('Responsive ScrollTrigger config keeps desktop unchanged and shortens mobile', () => {
+  assert.deepEqual(getHeroScrollConfig(false), { end: '+=3800', scrub: 1.2 });
+  assert.deepEqual(getHeroScrollConfig(true), { end: '+=1800', scrub: 0.6 });
+});
+
+test('Video seek guard enforces readyState >= 2, !seeking, and > 0.03s delta', () => {
+  assert.equal(
+    shouldSeekVideoFrame({ readyState: 1, seeking: false, currentTime: 0, targetTime: 1 }),
+    false
+  );
+  assert.equal(
+    shouldSeekVideoFrame({ readyState: 4, seeking: true, currentTime: 0, targetTime: 1 }),
+    false
+  );
+  assert.equal(
+    shouldSeekVideoFrame({ readyState: 2, seeking: false, currentTime: 0, targetTime: 0.03 }),
+    false
+  );
+  assert.equal(
+    shouldSeekVideoFrame({ readyState: 2, seeking: false, currentTime: 1.0, targetTime: 1.025 }),
+    false
+  );
+  assert.equal(
+    shouldSeekVideoFrame({ readyState: 2, seeking: false, currentTime: 1.0, targetTime: 1.035 }),
+    true
+  );
+  assert.equal(
+    shouldSeekVideoFrame({ readyState: 4, seeking: false, currentTime: 2.5, targetTime: 2.4 }),
+    true
+  );
 });

@@ -45,6 +45,53 @@ export function computeLayer2Time(progress: number, duration: number): number {
   return localT * safeMax;
 }
 
+export const VIDEO_SEEK_MIN_READY_STATE = 2;
+export const VIDEO_SEEK_MIN_DELTA_SECONDS = 0.03;
+
+export interface HeroScrollConfig {
+  end: string;
+  scrub: number;
+}
+
+export const DESKTOP_HERO_SCROLL_CONFIG: HeroScrollConfig = {
+  end: '+=3800',
+  scrub: 1.2,
+};
+
+export const MOBILE_HERO_SCROLL_CONFIG: HeroScrollConfig = {
+  end: '+=1800',
+  scrub: 0.6,
+};
+
+export function getHeroScrollConfig(isMobile: boolean): HeroScrollConfig {
+  return isMobile ? MOBILE_HERO_SCROLL_CONFIG : DESKTOP_HERO_SCROLL_CONFIG;
+}
+
+export interface VideoSeekCheck {
+  readyState: number;
+  seeking: boolean;
+  currentTime: number;
+  targetTime: number;
+  minDelta?: number;
+}
+
+/**
+ * Mobile-safe decoder guard: only update video.currentTime when frame data is
+ * decoded (readyState >= 2), no seek is already in flight, and delta > 0.03s.
+ */
+export function shouldSeekVideoFrame({
+  readyState,
+  seeking,
+  currentTime,
+  targetTime,
+  minDelta = VIDEO_SEEK_MIN_DELTA_SECONDS,
+}: VideoSeekCheck): boolean {
+  if (readyState < VIDEO_SEEK_MIN_READY_STATE) return false;
+  if (seeking) return false;
+  if (!Number.isFinite(currentTime) || !Number.isFinite(targetTime)) return false;
+  return Math.abs(currentTime - targetTime) > minDelta;
+}
+
 /**
  * Returns true strictly when the closing CTA overlay should accept pointer interaction.
  */

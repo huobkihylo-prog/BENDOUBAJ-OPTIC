@@ -6,14 +6,17 @@ import type { Language } from '../types/store';
 import {
   computeLayer1Time,
   computeLayer2Time,
+  getHeroScrollConfig,
   HANDOFF_END_PROGRESS,
   HANDOFF_START_PROGRESS,
   INTRO_FADEOUT_END_PROGRESS,
   OUTRO_FADEIN_END_PROGRESS,
   OUTRO_FADEIN_START_PROGRESS,
+  shouldSeekVideoFrame,
 } from '../utils/heroScrubMath';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 interface HeroSectionProps {
   lang: Language;
@@ -110,33 +113,48 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       return;
     }
 
+    if (video1) {
+      video1.setAttribute('webkit-playsinline', 'true');
+      video1.playsInline = true;
+      video1.muted = true;
+    }
+    if (video2) {
+      video2.setAttribute('webkit-playsinline', 'true');
+      video2.playsInline = true;
+      video2.muted = true;
+    }
+
     const syncVideoFrames = (progress: number) => {
-      if (
-        video1 &&
-        video1.readyState >= 1 &&
-        Number.isFinite(video1.duration) &&
-        video1.duration > 0
-      ) {
-        const target1 = computeLayer1Time(progress, video1.duration);
-        if (!video1.seeking && Math.abs(video1.currentTime - target1) > 0.016) {
+      if (video1 && Number.isFinite(video1.duration) && video1.duration > 0) {
+        const targetTime = computeLayer1Time(progress, video1.duration);
+        if (
+          shouldSeekVideoFrame({
+            readyState: video1.readyState,
+            seeking: video1.seeking,
+            currentTime: video1.currentTime,
+            targetTime,
+          })
+        ) {
           try {
-            video1.currentTime = target1;
+            video1.currentTime = targetTime;
           } catch {
             // Ignore transient media seek exceptions while buffering
           }
         }
       }
 
-      if (
-        video2 &&
-        video2.readyState >= 1 &&
-        Number.isFinite(video2.duration) &&
-        video2.duration > 0
-      ) {
-        const target2 = computeLayer2Time(progress, video2.duration);
-        if (!video2.seeking && Math.abs(video2.currentTime - target2) > 0.016) {
+      if (video2 && Number.isFinite(video2.duration) && video2.duration > 0) {
+        const targetTime = computeLayer2Time(progress, video2.duration);
+        if (
+          shouldSeekVideoFrame({
+            readyState: video2.readyState,
+            seeking: video2.seeking,
+            currentTime: video2.currentTime,
+            targetTime,
+          })
+        ) {
           try {
-            video2.currentTime = target2;
+            video2.currentTime = targetTime;
           } catch {
             // Ignore transient media seek exceptions while buffering
           }
@@ -152,127 +170,186 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     };
 
     video1?.addEventListener('loadedmetadata', handleVideoLoaded);
+    video1?.addEventListener('loadeddata', handleVideoLoaded);
     video2?.addEventListener('loadedmetadata', handleVideoLoaded);
+    video2?.addEventListener('loadeddata', handleVideoLoaded);
 
-    const ctx = gsap.context(() => {
-      // Deterministic initial visual states
-      gsap.set(layer1Wrap, { scale: 1, opacity: 1, force3D: true });
-      gsap.set(layer2Wrap, {
-        scale: 0.88,
-        opacity: 0,
-        filter: 'blur(10px)',
-        force3D: true,
-      });
-      gsap.set(vignette, { opacity: 0 });
-      gsap.set(introOverlay, { autoAlpha: 1, y: 0, force3D: true });
-      gsap.set(outroOverlay, { autoAlpha: 0, y: 18, force3D: true });
+    // One-time gesture unlock for iOS Safari & Android Chrome frame scrubbing
+    let videosUnlocked = false;
+    const unlockVideosForScrubbing = () => {
+      if (videosUnlocked) return;
+      videosUnlocked = true;
+      window.removeEventListener('touchstart', unlockVideosForScrubbing);
+      window.removeEventListener('pointerdown', unlockVideosForScrubbing);
 
-      section.dataset.progress = '0.000';
-      onHeroExitChangeRef.current?.(false);
+      const unlockVideo = (vid: HTMLVideoElement | null) => {
+        if (!vid) return;
+        const playResult = vid.play();
+        if (playResult && typeof playResult.then === 'function') {
+          playResult
+            .then(() => {
+              vid.pause();
+              const currentProgress = Number(section.dataset.progress || '0');
+              syncVideoFrames(Number.isFinite(currentProgress) ? currentProgress : 0);
+            })
+            .catch(() => {});
+        } else {
+          vid.pause();
+        }
+      };
 
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: section,
-          pin: true,
-          start: 'top top',
-          end: '+=3800',
-          scrub: 1.2,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onEnter: () => onHeroExitChangeRef.current?.(false),
-          onLeave: () => onHeroExitChangeRef.current?.(true),
-          onEnterBack: () => onHeroExitChangeRef.current?.(false),
-          onRefresh: (self) => {
-            onHeroExitChangeRef.current?.(!self.isActive && self.progress >= 1);
+      unlockVideo(video1);
+      unlockVideo(video2);
+    };
+
+    window.addEventListener('touchstart', unlockVideosForScrubbing, {
+      once: true,
+      passive: true,
+    });
+    window.addEventListener('pointerdown', unlockVideosForScrubbing, {
+      once: true,
+      passive: true,
+    });
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      {
+        isDesktop: '(min-width: 768px)',
+        isMobile: '(max-width: 767px)',
+      },
+      (context) => {
+        const isMobile = Boolean(context.conditions?.isMobile);
+        const { end: scrollEnd, scrub: scrollScrub } = getHeroScrollConfig(isMobile);
+
+        // Deterministic initial visual states
+        gsap.set(layer1Wrap, { scale: 1, opacity: 1, force3D: true });
+        gsap.set(layer2Wrap, {
+          scale: 0.88,
+          opacity: 0,
+          filter: 'blur(10px)',
+          force3D: true,
+        });
+        gsap.set(vignette, { opacity: 0 });
+        gsap.set(introOverlay, { autoAlpha: 1, y: 0, force3D: true });
+        gsap.set(outroOverlay, { autoAlpha: 0, y: 18, force3D: true });
+
+        section.dataset.progress = '0.000';
+        onHeroExitChangeRef.current?.(false);
+
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: section,
+            pin: true,
+            start: 'top top',
+            end: scrollEnd,
+            scrub: scrollScrub,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onEnter: () => onHeroExitChangeRef.current?.(false),
+            onLeave: () => onHeroExitChangeRef.current?.(true),
+            onEnterBack: () => onHeroExitChangeRef.current?.(false),
+            onRefresh: (self) => {
+              onHeroExitChangeRef.current?.(!self.isActive && self.progress >= 1);
+            },
+            onUpdate: () => {
+              const p = tl.progress();
+              section.dataset.progress = p.toFixed(3);
+              syncVideoFrames(p);
+            },
           },
-        },
-        onUpdate: () => {
-          const p = tl.progress();
-          section.dataset.progress = p.toFixed(3);
-          syncVideoFrames(p);
-        },
-      });
+          onUpdate: () => {
+            const p = tl.progress();
+            section.dataset.progress = p.toFixed(3);
+            syncVideoFrames(p);
+          },
+        });
 
-      // Anchor timeline duration to exact normalized [0, 1] scroll domain
-      tl.to({}, { duration: 1 }, 0);
+        // Anchor timeline duration to exact normalized [0, 1] scroll domain
+        tl.to({}, { duration: 1 }, 0);
 
-      // 1. Opening Lower-Edge Overlay fades out smoothly with autoAlpha: 0 BEFORE 20% scroll
-      tl.to(
-        introOverlay,
-        {
-          autoAlpha: 0,
-          y: 12,
-          duration: INTRO_FADEOUT_END_PROGRESS - 0.04,
-          ease: 'power2.inOut',
-        },
-        0.04
-      );
+        // 1. Opening Lower-Edge Overlay fades out smoothly with autoAlpha: 0 BEFORE 20% scroll
+        tl.to(
+          introOverlay,
+          {
+            autoAlpha: 0,
+            y: 12,
+            duration: INTRO_FADEOUT_END_PROGRESS - 0.04,
+            ease: 'power2.inOut',
+          },
+          0.04
+        );
 
-      // 2. Seamless Handoff (58% -> 72%) — screen stays 100% free of text across the zoom & transition
-      const handoffDuration = HANDOFF_END_PROGRESS - HANDOFF_START_PROGRESS; // 0.14
-      const handoffMid = HANDOFF_START_PROGRESS + handoffDuration * 0.5; // 0.65
+        // 2. Seamless Handoff (58% -> 72%) — screen stays 100% free of text across the zoom & transition
+        const handoffDuration = HANDOFF_END_PROGRESS - HANDOFF_START_PROGRESS; // 0.14
+        const handoffMid = HANDOFF_START_PROGRESS + handoffDuration * 0.5; // 0.65
 
-      tl.to(
-        layer1Wrap,
-        {
-          scale: 1.18,
-          opacity: 0,
-          duration: handoffDuration,
-          ease: 'power2.inOut',
-        },
-        HANDOFF_START_PROGRESS
-      );
+        tl.to(
+          layer1Wrap,
+          {
+            scale: 1.18,
+            opacity: 0,
+            duration: handoffDuration,
+            ease: 'power2.inOut',
+          },
+          HANDOFF_START_PROGRESS
+        );
 
-      tl.to(
-        vignette,
-        {
-          opacity: 0.82,
-          duration: handoffDuration * 0.5,
-          ease: 'sine.inOut',
-        },
-        HANDOFF_START_PROGRESS
-      );
+        tl.to(
+          vignette,
+          {
+            opacity: 0.82,
+            duration: handoffDuration * 0.5,
+            ease: 'sine.inOut',
+          },
+          HANDOFF_START_PROGRESS
+        );
 
-      tl.to(
-        vignette,
-        {
-          opacity: 0,
-          duration: handoffDuration * 0.5,
-          ease: 'sine.inOut',
-        },
-        handoffMid
-      );
+        tl.to(
+          vignette,
+          {
+            opacity: 0,
+            duration: handoffDuration * 0.5,
+            ease: 'sine.inOut',
+          },
+          handoffMid
+        );
 
-      tl.to(
-        layer2Wrap,
-        {
-          scale: 1,
-          opacity: 1,
-          filter: 'blur(0px)',
-          duration: handoffDuration,
-          ease: 'power2.out',
-        },
-        HANDOFF_START_PROGRESS
-      );
+        tl.to(
+          layer2Wrap,
+          {
+            scale: 1,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: handoffDuration,
+            ease: 'power2.out',
+          },
+          HANDOFF_START_PROGRESS
+        );
 
-      // 3. Final Short Tagline + Existing Hero CTA Buttons fade in gently between 78% and 92% scroll
-      tl.to(
-        outroOverlay,
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: OUTRO_FADEIN_END_PROGRESS - OUTRO_FADEIN_START_PROGRESS,
-          ease: 'power2.out',
-        },
-        OUTRO_FADEIN_START_PROGRESS
-      );
-    }, sectionRef);
+        // 3. Final Short Tagline + Existing Hero CTA Buttons fade in gently between 78% and 92% scroll
+        tl.to(
+          outroOverlay,
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: OUTRO_FADEIN_END_PROGRESS - OUTRO_FADEIN_START_PROGRESS,
+            ease: 'power2.out',
+          },
+          OUTRO_FADEIN_START_PROGRESS
+        );
+      },
+      sectionRef
+    );
 
     return () => {
+      window.removeEventListener('touchstart', unlockVideosForScrubbing);
+      window.removeEventListener('pointerdown', unlockVideosForScrubbing);
       video1?.removeEventListener('loadedmetadata', handleVideoLoaded);
+      video1?.removeEventListener('loadeddata', handleVideoLoaded);
       video2?.removeEventListener('loadedmetadata', handleVideoLoaded);
-      ctx.revert();
+      video2?.removeEventListener('loadeddata', handleVideoLoaded);
+      mm.revert();
     };
   }, []);
 
@@ -282,7 +359,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       ref={sectionRef}
       data-testid="gsap-hero-section"
       data-progress="0.000"
-      className="relative w-full h-[100vh] overflow-hidden bg-[#09090B] select-none"
+      className="relative w-full h-[100svh] overflow-hidden bg-[#09090B] select-none"
     >
       {/* LAYER 2: "/clip2-smooth.mp4" — scales 0.88 -> 1.0 & unblurs 58%-72%, scrubs 58%-100% */}
       <div
@@ -296,8 +373,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           muted
           playsInline
           preload="auto"
+          autoPlay={false}
           aria-hidden="true"
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover max-md:object-center"
         />
       </div>
 
@@ -313,8 +391,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           muted
           playsInline
           preload="auto"
+          autoPlay={false}
           aria-hidden="true"
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover max-md:object-[54%_center]"
         />
       </div>
 
@@ -335,24 +414,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div
         aria-hidden="true"
         data-testid="hero-bottom-gradient"
-        className="absolute inset-x-0 bottom-0 h-[25vh] pointer-events-none bg-gradient-to-t from-black/50 via-black/15 to-transparent"
+        className="absolute inset-x-0 bottom-0 h-[25%] pointer-events-none bg-gradient-to-t from-black/50 via-black/15 to-transparent"
       />
 
       {/* OPENING EDITORIAL OVERLAY — Lower-edge minimal layout, fades out (autoAlpha: 0) before 20% */}
       <div
         ref={introOverlayRef}
         data-testid="hero-intro-overlay"
-        className="absolute inset-x-0 bottom-10 md:bottom-14 z-10 px-6 lg:px-12 pointer-events-none will-change-[transform,opacity]"
+        className="absolute inset-x-0 bottom-16 md:bottom-14 max-md:pb-[env(safe-area-inset-bottom)] z-10 px-5 sm:px-6 lg:px-12 pointer-events-none will-change-[transform,opacity]"
       >
         <div className="max-w-[1280px] mx-auto flex items-end justify-between gap-6 pointer-events-none">
           <div className="pointer-events-none max-w-[460px]">
-            <p className="text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.22em] text-white/75 [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
+            <p className="text-[9.5px] md:text-[11px] font-medium uppercase tracking-[0.18em] md:tracking-[0.22em] text-white/75 [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
               {t.eyebrow}
             </p>
-            <h1 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.65rem)] font-normal text-white leading-[1.1] tracking-[0.06em] [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
+            <h1 className="mt-1.5 md:mt-2 font-display text-[1.45rem] sm:text-[1.65rem] md:text-[clamp(1.75rem,3vw,2.65rem)] font-normal text-white leading-[1.1] tracking-[0.06em] [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
               {t.brandTitle}
             </h1>
-            <p className="mt-1.5 text-[13.5px] sm:text-[15px] text-white/82 font-light tracking-[0.02em] [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
+            <p className="mt-1 md:mt-1.5 text-[12.5px] sm:text-[13.5px] md:text-[15px] text-white/82 font-light tracking-[0.02em] [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
               {t.introSubtitle}
             </p>
           </div>
@@ -373,28 +452,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div
         ref={outroOverlayRef}
         data-testid="hero-outro-overlay"
-        className="absolute inset-x-0 bottom-10 md:bottom-14 z-20 px-6 lg:px-12 pointer-events-none will-change-[transform,opacity]"
+        className="absolute inset-x-0 bottom-16 md:bottom-14 max-md:pb-[env(safe-area-inset-bottom)] z-20 px-5 sm:px-6 lg:px-12 pointer-events-none will-change-[transform,opacity]"
         style={{ opacity: 0, visibility: 'hidden' }}
       >
-        <div className="max-w-[1280px] mx-auto flex flex-col md:flex-row md:items-end md:justify-between gap-4 md:gap-6 pointer-events-none">
+        <div className="max-w-[1280px] mx-auto flex flex-col md:flex-row md:items-end md:justify-between gap-3.5 md:gap-6 pointer-events-none">
           <div className="pointer-events-none max-w-[480px]">
-            <p className="text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.22em] text-[#85E6E1] [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
+            <p className="text-[9.5px] md:text-[11px] font-medium uppercase tracking-[0.18em] md:tracking-[0.22em] text-[#85E6E1] [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
               {t.outroEyebrow}
             </p>
-            <h2 className="mt-1.5 font-display text-[clamp(1.45rem,2.4vw,2.15rem)] font-normal text-white leading-[1.18] [text-shadow:0_2px_16px_rgba(0,0,0,0.45)]">
+            <h2 className="mt-1 md:mt-1.5 font-display text-[1.2rem] sm:text-[1.35rem] md:text-[clamp(1.45rem,2.4vw,2.15rem)] font-normal text-white leading-[1.22] md:leading-[1.18] [text-shadow:0_2px_16px_rgba(0,0,0,0.45)]">
               {t.outroTagline}
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pointer-events-none">
+          <div className="flex flex-wrap items-center gap-2.5 md:gap-3 pointer-events-none">
             <button
               type="button"
               onClick={onBookAppointment}
-              className="pointer-events-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white text-[13.5px] sm:text-[14px] font-medium shadow-[0_10px_28px_rgba(15,139,128,0.34)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="pointer-events-auto min-h-[42px] md:min-h-[46px] inline-flex items-center justify-center gap-2 px-4 md:px-6 py-2 md:py-2.5 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white text-[12.5px] md:text-[14px] font-medium shadow-[0_10px_28px_rgba(15,139,128,0.34)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>{t.ctaAppointment}</span>
               <ArrowRight
-                className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`}
+                className={`w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`}
                 strokeWidth={1.7}
                 aria-hidden="true"
               />
@@ -403,7 +482,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <button
               type="button"
               onClick={onExploreCatalog}
-              className="pointer-events-auto min-h-[46px] inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-md border border-white/35 text-white text-[13.5px] sm:text-[14px] font-medium transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="pointer-events-auto min-h-[42px] md:min-h-[46px] inline-flex items-center justify-center px-4 md:px-6 py-2 md:py-2.5 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-md border border-white/35 text-white text-[12.5px] md:text-[14px] font-medium transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               {t.ctaCatalog}
             </button>
