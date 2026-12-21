@@ -131,7 +131,7 @@ export const LensConfiguratorModal: React.FC<LensConfiguratorModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#14171A]/35 backdrop-blur-xs animate-fade-in"
+      className="fixed inset-0 z-[1100] flex justify-end bg-[#14171A]/35 backdrop-blur-xs animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="configurator-modal-title"

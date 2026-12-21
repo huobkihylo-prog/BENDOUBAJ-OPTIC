@@ -56,7 +56,7 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 bg-[#14171A] overflow-hidden transition-opacity duration-300 ease-out ${
+      className={`fixed inset-0 z-[1100] bg-[#14171A] overflow-hidden transition-opacity duration-300 ease-out ${
         isLeaving ? 'opacity-0 pointer-events-none' : 'opacity-100 animate-fade-in'
       }`}
       role="dialog"

@@ -15,6 +15,7 @@ import { LanguageSplash } from './components/LanguageSplash';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { CatalogSection } from './components/CatalogSection';
+import { MirrorPovScroll } from './components/MirrorPovScroll';
 import { KidsVisionSection } from './components/KidsVisionSection';
 import { LensConfiguratorModal } from './components/LensConfiguratorModal';
 import { CartDrawer } from './components/CartDrawer';
@@ -232,6 +233,12 @@ export default function App() {
           onFiltersChange={setFilters}
           onSelectProduct={(product, color) => setConfiguringProduct({ product, color })}
           onQuickAddProduct={handleQuickAddProduct}
+        />
+
+        <MirrorPovScroll
+          lang={lang}
+          onBookAppointment={() => scrollToId('rendez-vous')}
+          onExploreCatalog={() => scrollToId('catalogue')}
         />
 
         <KidsVisionSection

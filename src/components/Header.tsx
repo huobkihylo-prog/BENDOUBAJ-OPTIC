@@ -66,7 +66,7 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       <header
         data-scrolled={isSolid ? 'true' : 'false'}
-        className={`fixed top-0 inset-x-0 z-40 h-[76px] transition-all duration-300 ${
+        className={`fixed top-0 inset-x-0 z-[999] h-[76px] transition-all duration-300 ${
           isSolid
             ? 'bg-white/92 backdrop-blur-md border-b border-[#E6E4DF] shadow-[0_4px_24px_rgba(20,23,26,0.04)]'
             : 'bg-transparent border-b border-white/10'
@@ -289,7 +289,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Mobile Slide-Over Navigation Drawer */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden flex justify-start bg-[#14171A]/30 backdrop-blur-xs animate-fade-in"
+          className="fixed inset-0 z-[1000] lg:hidden flex justify-start bg-[#14171A]/30 backdrop-blur-xs animate-fade-in"
           role="dialog"
           aria-modal="true"
           aria-label={t.menuLabel}
