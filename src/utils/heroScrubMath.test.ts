@@ -47,9 +47,17 @@ test('Overlay thresholds honor intro < 20%, handoff 58%–72%, and outro CTA 78%
   assert.equal(isHeroCtaInteractive(0.92), true);
 });
 
-test('Responsive ScrollTrigger config keeps desktop unchanged and shortens mobile', () => {
-  assert.deepEqual(getHeroScrollConfig(false), { end: '+=3800', scrub: 1.2 });
-  assert.deepEqual(getHeroScrollConfig(true), { end: '+=1800', scrub: 0.6 });
+test('Responsive ScrollTrigger config uses sticky wrapper (pin: false) with desktop/mobile scrub', () => {
+  assert.deepEqual(getHeroScrollConfig(false), {
+    end: 'bottom bottom',
+    pin: false,
+    scrub: 1.2,
+  });
+  assert.deepEqual(getHeroScrollConfig(true), {
+    end: 'bottom bottom',
+    pin: false,
+    scrub: 0.6,
+  });
 });
 
 test('Video seek guard enforces readyState >= 2, !seeking, and > 0.03s delta', () => {

@@ -50,16 +50,19 @@ export const VIDEO_SEEK_MIN_DELTA_SECONDS = 0.03;
 
 export interface HeroScrollConfig {
   end: string;
+  pin: boolean;
   scrub: number;
 }
 
 export const DESKTOP_HERO_SCROLL_CONFIG: HeroScrollConfig = {
-  end: '+=3800',
+  end: 'bottom bottom',
+  pin: false,
   scrub: 1.2,
 };
 
 export const MOBILE_HERO_SCROLL_CONFIG: HeroScrollConfig = {
-  end: '+=1800',
+  end: 'bottom bottom',
+  pin: false,
   scrub: 0.6,
 };
 
