@@ -271,7 +271,7 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
 
       // Center optical frame smoothly at eye level across full-bleed desktop & mobile
       const glassesCenterX = isWideDesktop ? w * 0.54 : w * 0.5;
-      const targetEyeY = isWideDesktop ? h * 0.36 : h * 0.34;
+      const targetEyeY = isWideDesktop ? h * 0.33 : h * 0.285;
       const glassesCenterY = targetEyeY + frame.glassesOffsetYRatio * h;
 
       const svgTransform = `translate(${glassesCenterX.toFixed(2)}, ${glassesCenterY.toFixed(2)}) rotate(${frame.glassesTiltDeg.toFixed(2)}) scale(${unitScale.toFixed(4)})`;
@@ -643,19 +643,19 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
           className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#09090B]/70 via-transparent via-22% to-black/40"
         />
 
-        {/* FLOATING FROSTED CAPTIONS — BEATS 1, 2, 3 (positioned safely below fixed navbar) */}
-        <div className="absolute inset-x-0 top-[82px] sm:top-[92px] z-20 flex justify-center px-4 pointer-events-none">
-          <div className="relative w-full max-w-[540px] min-h-[76px]">
+        {/* FLOATING FROSTED CAPTIONS — BEATS 1, 2, 3 (positioned cleanly at bottom so Zayneb's face & lenses are 100% unobstructed) */}
+        <div className="absolute inset-x-0 bottom-12 sm:bottom-11 z-20 flex justify-center px-4 pointer-events-none">
+          <div className="relative w-full max-w-[356px] sm:max-w-[520px] min-h-[82px]">
             {/* Beat 1 Caption */}
             <div
               ref={caption1Ref}
               data-testid="mirror-pov-caption-1"
-              className="absolute inset-x-0 top-0 rounded-2xl bg-white/85 backdrop-blur-md border border-white/30 shadow-xl px-5 py-3 sm:px-6 sm:py-3.5 text-center will-change-[transform,opacity]"
+              className="absolute inset-x-0 bottom-0 rounded-2xl bg-white/88 backdrop-blur-md border border-white/35 shadow-xl px-4 py-2.5 sm:px-6 sm:py-3.5 text-center will-change-[transform,opacity]"
             >
-              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#0F8B80]">
+              <p className="text-[10.5px] sm:text-[11px] font-semibold tracking-[0.14em] text-[#0F8B80]">
                 {t.beat1Tag}
               </p>
-              <p className="mt-1 font-display text-[18px] sm:text-[22px] font-medium text-[#14171A] leading-[1.28]">
+              <p className="mt-0.5 sm:mt-1 font-display text-[17px] sm:text-[22px] font-medium text-[#14171A] leading-[1.24]">
                 {t.beat1Text}
               </p>
             </div>
@@ -665,12 +665,12 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
               ref={caption2Ref}
               data-testid="mirror-pov-caption-2"
               style={{ opacity: 0 }}
-              className="absolute inset-x-0 top-0 rounded-2xl bg-white/85 backdrop-blur-md border border-white/30 shadow-xl px-5 py-3 sm:px-6 sm:py-3.5 text-center will-change-[transform,opacity]"
+              className="absolute inset-x-0 bottom-0 rounded-2xl bg-white/88 backdrop-blur-md border border-white/35 shadow-xl px-4 py-2.5 sm:px-6 sm:py-3.5 text-center will-change-[transform,opacity]"
             >
-              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#0F8B80]">
+              <p className="text-[10.5px] sm:text-[11px] font-semibold tracking-[0.14em] text-[#0F8B80]">
                 {t.beat2Tag}
               </p>
-              <p className="mt-1 font-display text-[18px] sm:text-[22px] font-medium text-[#14171A] leading-[1.28]">
+              <p className="mt-0.5 sm:mt-1 font-display text-[17px] sm:text-[22px] font-medium text-[#14171A] leading-[1.24]">
                 {t.beat2Text}
               </p>
             </div>
@@ -680,12 +680,12 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
               ref={caption3Ref}
               data-testid="mirror-pov-caption-3"
               style={{ opacity: 0 }}
-              className="absolute inset-x-0 top-0 rounded-2xl bg-white/85 backdrop-blur-md border border-white/30 shadow-xl px-5 py-3 sm:px-6 sm:py-3.5 text-center will-change-[transform,opacity]"
+              className="absolute inset-x-0 bottom-0 rounded-2xl bg-white/88 backdrop-blur-md border border-white/35 shadow-xl px-4 py-2.5 sm:px-6 sm:py-3.5 text-center will-change-[transform,opacity]"
             >
-              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#0F8B80]">
+              <p className="text-[10.5px] sm:text-[11px] font-semibold tracking-[0.14em] text-[#0F8B80]">
                 {t.beat3Tag}
               </p>
-              <p className="mt-1 font-display text-[18px] sm:text-[22px] font-medium text-[#14171A] leading-[1.28]">
+              <p className="mt-0.5 sm:mt-1 font-display text-[17px] sm:text-[22px] font-medium text-[#14171A] leading-[1.24]">
                 {t.beat3Text}
               </p>
             </div>

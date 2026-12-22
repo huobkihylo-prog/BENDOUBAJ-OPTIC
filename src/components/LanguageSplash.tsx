@@ -109,17 +109,20 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
         <div className="absolute inset-0 bg-gradient-to-b from-[#101417]/35 via-transparent to-[#101417]/55" />
       </div>
 
-      {/* Scroll-Safe Centered Luxury Boutique Welcome Ticket */}
-      <div className="relative z-10 w-full h-full overflow-y-auto flex flex-col items-center justify-center px-4 sm:px-6 py-6 sm:py-10">
+      {/* Scroll-Safe Centered Luxury Boutique Welcome Ticket (Fits Mobile Viewports Without Scrolling) */}
+      <div
+        data-testid="language-splash-scroller"
+        className="relative z-10 w-full h-[100dvh] overflow-y-auto flex flex-col items-center justify-center px-4 sm:px-6 py-3 sm:py-8"
+      >
         <div
           data-testid="language-welcome-ticket"
-          className="w-full max-w-[464px] drop-shadow-[0_32px_68px_rgba(8,14,18,0.55)] animate-rise-in"
+          className="w-full max-w-[396px] sm:max-w-[464px] drop-shadow-[0_32px_68px_rgba(8,14,18,0.55)] animate-rise-in"
         >
           {/* UPPER TICKET HEADER: Official 2K Transparent Brand Crest */}
-          <div className="relative rounded-t-[26px] bg-[#FDFCFA] overflow-hidden px-7 pt-6 pb-5 sm:px-10 sm:pt-7 sm:pb-6 flex flex-col items-center text-center">
+          <div className="relative rounded-t-[22px] sm:rounded-t-[26px] bg-[#FDFCFA] overflow-hidden px-5 pt-4 pb-3 sm:px-10 sm:pt-7 sm:pb-6 flex flex-col items-center text-center">
             {/* Refined Architectural Emerald-to-Champagne Top Accent Hairline */}
             <div
-              className="absolute inset-x-0 top-0 h-[3.5px]"
+              className="absolute inset-x-0 top-0 h-[3px] sm:h-[3.5px]"
               style={{
                 background:
                   'linear-gradient(90deg, #0F8B80 0%, #C5A56A 50%, #0F8B80 100%)',
@@ -129,7 +132,7 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
 
             {/* Subtle Inner Champagne Hairline Frame (Top & Sides) */}
             <div
-              className="pointer-events-none absolute inset-x-[11px] top-[11px] bottom-0 rounded-t-[17px] border-x border-t border-[#C5A56A]/35"
+              className="pointer-events-none absolute inset-x-[8px] top-[8px] sm:inset-x-[11px] sm:top-[11px] bottom-0 rounded-t-[15px] sm:rounded-t-[17px] border-x border-t border-[#C5A56A]/35"
               aria-hidden="true"
             />
 
@@ -137,7 +140,7 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
             <p
               dir={isArabic ? 'rtl' : 'ltr'}
               lang={selected}
-              className="text-[11.5px] font-medium text-[#7C7466] tracking-[0.14em] mb-4"
+              className="text-[10.5px] sm:text-[11.5px] font-medium text-[#7C7466] tracking-[0.14em] mb-2 sm:mb-4"
             >
               {activeOption.maisonKicker}
             </p>
@@ -148,13 +151,13 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
 
           {/* MIDDLE TICKET PERFORATION BRIDGE: True Transparent Semi-Circular Side Notches */}
           <div
-            className="relative h-7 w-full flex items-center justify-center select-none -my-[0.5px]"
+            className="relative h-5 sm:h-7 w-full flex items-center justify-center select-none -my-[0.5px]"
             aria-hidden="true"
           >
             {/* Left Concave Notch */}
             <svg
               viewBox="0 0 16 28"
-              className="h-7 w-4 shrink-0 block"
+              className="h-5 w-3 sm:h-7 sm:w-4 shrink-0 block"
               preserveAspectRatio="none"
             >
               <path
@@ -164,8 +167,8 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
             </svg>
 
             {/* Center Perforated Hairline Strip */}
-            <div className="flex-1 h-7 bg-[#FDFCFA] flex items-center px-2">
-              <div className="w-full flex items-center gap-3">
+            <div className="flex-1 h-5 sm:h-7 bg-[#FDFCFA] flex items-center px-2">
+              <div className="w-full flex items-center gap-2.5 sm:gap-3">
                 <span className="flex-1 border-t border-dashed border-[#D6CFC2]" />
                 <span className="w-1.5 h-1.5 rotate-45 bg-[#C5A56A]/90 shrink-0" />
                 <span className="flex-1 border-t border-dashed border-[#D6CFC2]" />
@@ -175,7 +178,7 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
             {/* Right Concave Notch */}
             <svg
               viewBox="0 0 16 28"
-              className="h-7 w-4 shrink-0 block"
+              className="h-5 w-3 sm:h-7 sm:w-4 shrink-0 block"
               preserveAspectRatio="none"
             >
               <path
@@ -186,10 +189,10 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
           </div>
 
           {/* LOWER TICKET STUB: Language Selector & Entry CTA */}
-          <div className="relative rounded-b-[26px] bg-[#FDFCFA] overflow-hidden px-7 pt-3 pb-7 sm:px-10 sm:pt-4 sm:pb-8 flex flex-col items-center text-center">
+          <div className="relative rounded-b-[22px] sm:rounded-b-[26px] bg-[#FDFCFA] overflow-hidden px-5 pt-1.5 pb-4 sm:px-10 sm:pt-4 sm:pb-8 flex flex-col items-center text-center">
             {/* Subtle Inner Champagne Hairline Frame (Bottom & Sides) */}
             <div
-              className="pointer-events-none absolute inset-x-[11px] top-0 bottom-[11px] rounded-b-[17px] border-x border-b border-[#C5A56A]/35"
+              className="pointer-events-none absolute inset-x-[8px] bottom-[8px] sm:inset-x-[11px] sm:bottom-[11px] top-0 rounded-b-[15px] sm:rounded-b-[17px] border-x border-b border-[#C5A56A]/35"
               aria-hidden="true"
             />
 
@@ -200,8 +203,8 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
               lang={selected}
               className={`text-[#14171A] leading-tight ${
                 isArabic
-                  ? 'text-[1.6rem] sm:text-[1.75rem] font-semibold'
-                  : 'font-display text-[1.95rem] sm:text-[2.2rem] font-medium tracking-[-0.01em]'
+                  ? 'text-[1.35rem] sm:text-[1.75rem] font-semibold'
+                  : 'font-display text-[1.55rem] sm:text-[2.2rem] font-medium tracking-[-0.01em]'
               }`}
             >
               {activeOption.headingText}
@@ -210,14 +213,14 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
             <p
               dir={isArabic ? 'rtl' : 'ltr'}
               lang={selected}
-              className="mt-1.5 text-[13.5px] text-[#5A626A] max-w-[32ch] leading-relaxed"
+              className="mt-1 sm:mt-1.5 text-[12px] sm:text-[13.5px] text-[#5A626A] max-w-[34ch] leading-snug sm:leading-relaxed"
             >
               {activeOption.subtitleText}
             </p>
 
-            {/* 3 Tactile Language Selection Rows */}
+            {/* 3 Tactile Language Selection Rows (>=44px mobile touch targets) */}
             <div
-              className="mt-6 w-full space-y-2.5"
+              className="mt-3.5 sm:mt-6 w-full space-y-2 sm:space-y-2.5"
               role="radiogroup"
               aria-label="Sélection de la langue"
             >
@@ -231,16 +234,16 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
                     role="radio"
                     aria-checked={isSelected}
                     onClick={() => setSelected(option.code)}
-                    className={`group relative w-full min-h-[54px] px-4 py-3 rounded-[14px] border flex items-center justify-between gap-3 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8B80] ${
+                    className={`group relative w-full min-h-[44px] sm:min-h-[54px] px-3.5 sm:px-4 py-2 sm:py-3 rounded-[12px] sm:rounded-[14px] border flex items-center justify-between gap-3 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8B80] ${
                       isSelected
                         ? 'border-[#0F8B80] bg-[#EBF7F5] text-[#14171A] shadow-[0_6px_18px_-8px_rgba(15,139,128,0.34)]'
                         : 'border-[#E6E2DA] bg-white/90 text-[#14171A] hover:border-[#0F8B80]/55 hover:bg-white'
                     }`}
                   >
-                    <span className="flex items-center gap-3.5 min-w-0">
+                    <span className="flex items-center gap-3 sm:gap-3.5 min-w-0">
                       {/* Clean Typographic Language Index (Unboxed — No Pill) */}
                       <span
-                        className={`w-7 text-center text-[12px] font-semibold tracking-[0.08em] shrink-0 transition-colors ${
+                        className={`w-6 sm:w-7 text-center text-[11.5px] sm:text-[12px] font-semibold tracking-[0.08em] shrink-0 transition-colors ${
                           isSelected
                             ? 'text-[#0F8B80]'
                             : 'text-[#8C949C] group-hover:text-[#0F8B80]/80'
@@ -250,13 +253,13 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
                         {option.shortCode}
                       </span>
                       <span
-                        className="h-4 w-px bg-[#E6E2DA] shrink-0"
+                        className="h-3.5 sm:h-4 w-px bg-[#E6E2DA] shrink-0"
                         aria-hidden="true"
                       />
                       <span
                         lang={option.code}
                         dir={optionIsArabic ? 'rtl' : 'ltr'}
-                        className={`text-[15.5px] whitespace-nowrap truncate ${
+                        className={`text-[14.5px] sm:text-[15.5px] whitespace-nowrap truncate ${
                           isSelected ? 'font-semibold text-[#14171A]' : 'font-medium text-[#2A2F35]'
                         }`}
                       >
@@ -286,7 +289,7 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
               onClick={handleContinue}
               dir={isArabic ? 'rtl' : 'ltr'}
               lang={selected}
-              className="mt-6 w-full min-h-[54px] px-7 py-3.5 rounded-[14px] bg-[#14171A] hover:bg-[#0F8B80] active:scale-[0.99] text-white font-medium text-[15px] tracking-[0.01em] shadow-[0_14px_28px_-10px_rgba(20,23,26,0.42)] hover:shadow-[0_14px_28px_-10px_rgba(15,139,128,0.46)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8B80]"
+              className="mt-3.5 sm:mt-6 w-full min-h-[46px] sm:min-h-[54px] px-6 sm:px-7 py-2.5 sm:py-3.5 rounded-[12px] sm:rounded-[14px] bg-[#14171A] hover:bg-[#0F8B80] active:scale-[0.99] text-white font-medium text-[14.5px] sm:text-[15px] tracking-[0.01em] shadow-[0_14px_28px_-10px_rgba(20,23,26,0.42)] hover:shadow-[0_14px_28px_-10px_rgba(15,139,128,0.46)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8B80]"
             >
               <span className="whitespace-nowrap">{activeOption.continueText}</span>
               <ArrowRight
@@ -302,7 +305,7 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
             <p
               dir={isArabic ? 'rtl' : 'ltr'}
               lang={selected}
-              className="mt-4 text-[11.5px] text-[#8C949C] tracking-[0.04em]"
+              className="mt-2.5 sm:mt-4 text-[10.5px] sm:text-[11.5px] text-[#8C949C] tracking-[0.04em]"
             >
               {activeOption.footerSignature}
             </p>

@@ -67,7 +67,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             fetchPriority="high"
             referrerPolicy="no-referrer"
             onError={() => setLogoImgFailed(true)}
-            className="w-[232px] sm:w-[272px] h-auto object-contain"
+            className="w-[172px] sm:w-[264px] h-auto object-contain"
           />
         </div>
       );
