@@ -92,6 +92,51 @@ export function computeScrollProgress(
   return clamp01(-rectTop / scrollableDistance);
 }
 
+export interface CoverRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Computes exact CSS `object-fit: cover` + `object-position: focalX focalY`
+ * coordinates so an SVG `<image>` aligns to the exact sub-pixel with its paired
+ * HTML `<img>` across desktop and portrait mobile viewports.
+ */
+export function computeCoverRect(
+  stageWidth: number,
+  stageHeight: number,
+  imageAspect: number,
+  focalX: number = 0.5,
+  focalY: number = 0.5
+): CoverRect {
+  const safeW = Math.max(1, stageWidth);
+  const safeH = Math.max(1, stageHeight);
+  const safeAspect = imageAspect > 0 ? imageAspect : 16 / 9;
+  const stageAspect = safeW / safeH;
+
+  if (stageAspect >= safeAspect) {
+    const width = safeW;
+    const height = safeW / safeAspect;
+    return {
+      x: 0,
+      y: (safeH - height) * clamp01(focalY),
+      width,
+      height,
+    };
+  }
+
+  const height = safeH;
+  const width = safeH * safeAspect;
+  return {
+    x: (safeW - width) * clamp01(focalX),
+    y: 0,
+    width,
+    height,
+  };
+}
+
 /**
  * Advances smoothed progress one animation frame using `current += (target - current) * factor`.
  * Optionally scales cleanly for variable refresh rates (60Hz / 120Hz) via `dtFrames` (default 1).

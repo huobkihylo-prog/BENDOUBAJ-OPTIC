@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { ArrowDown, Calendar, Glasses } from 'lucide-react';
 import type { Language } from '../types/store';
 import {
+  computeCoverRect,
   computeMirrorPovFrame,
   computeScrollProgress,
   LERP_SMOOTHING,
@@ -9,19 +10,22 @@ import {
 } from '../utils/mirrorPovMath';
 
 // ============================================================================
-// ASSET CONFIGURATION (Swap in 10 seconds by dropping files into public/)
+// ASSET CONFIGURATION
 // ============================================================================
-const MIRROR_WOMAN_PHOTO = '/src/assets/images/pov_mirror_woman_1797719437842.jpg';
-const CUSTOM_MIRROR_WOMAN_OVERRIDE = '/images/pov-mirror-woman.jpg';
-const POV_GLASSES_PNG = '/images/pov-glasses.png';
+const OPTICIAN_MIRROR_PHOTO =
+  '/assets/aistudio/Gemini_Generated_Image_0719c1d3d74678b0__1__ed7b1da0.jpeg';
+const OPTICIAN_PHOTO_ASPECT = 2720 / 1530;
+const OPTICIAN_FOCAL_X = 0.70;
+const OPTICIAN_FOCAL_Y = 0.28;
+const REAL_OPTICAL_FRAME_PNG = '/images/pov-glasses-real.png';
 const POV_VIDEO_URL = '/videos/pov-mirror.mp4';
 
-// Canonical architectural optical eyewear geometry centered at (0, 0)
-// Total frame span ~560 x 210 units (refined luxury panto-round silhouette)
+// Exact 72-point inner-rim lens contours extracted directly from /images/pov-glasses-real.png
+// Canonical image bounds: x=-310, y=-109.22, width=620, height=218.44
 const LEFT_LENS_PATH =
-  'M -248 -14 C -246 -70 -198 -96 -138 -94 C -78 -92 -34 -64 -32 -12 C -30 48 -72 94 -138 94 C -204 94 -250 46 -248 -14 Z';
+  'M -51.1 -4.2 L -53.0 4.1 L -53.8 12.3 L -55.6 20.4 L -58.6 28.2 L -62.2 35.6 L -66.0 42.9 L -70.4 49.8 L -75.0 56.7 L -80.3 63.1 L -86.7 68.3 L -93.2 73.3 L -100.2 77.8 L -107.3 82.0 L -115.0 85.2 L -122.9 87.7 L -131.0 89.5 L -139.2 90.6 L -147.5 90.9 L -155.8 91.0 L -164.1 89.9 L -172.3 88.6 L -180.5 86.5 L -188.5 83.7 L -196.0 79.8 L -203.1 75.3 L -210.4 70.8 L -217.1 65.4 L -222.9 59.1 L -228.1 52.3 L -233.1 45.3 L -237.5 37.8 L -241.3 30.0 L -244.3 21.8 L -247.2 13.4 L -249.3 4.7 L -251.1 -4.2 L -252.1 -13.3 L -252.3 -22.6 L -251.6 -32.1 L -249.0 -41.1 L -245.6 -49.9 L -242.1 -58.8 L -236.2 -66.3 L -229.0 -72.6 L -220.7 -77.4 L -212.9 -82.1 L -203.9 -84.8 L -195.5 -87.3 L -186.9 -88.6 L -178.9 -90.4 L -170.6 -90.6 L -162.9 -91.3 L -155.1 -91.4 L -147.5 -91.3 L -139.9 -90.9 L -132.4 -89.9 L -125.0 -88.3 L -117.2 -87.3 L -109.5 -85.7 L -102.1 -82.9 L -94.3 -80.1 L -86.7 -76.7 L -79.6 -72.1 L -72.5 -67.1 L -66.5 -60.9 L -61.1 -54.1 L -57.0 -46.3 L -54.2 -38.1 L -51.5 -29.9 L -50.6 -21.3 L -49.9 -12.7 Z';
 const RIGHT_LENS_PATH =
-  'M 248 -14 C 246 -70 198 -96 138 -94 C 78 -92 34 -64 32 -12 C 30 48 72 94 138 94 C 204 94 250 46 248 -14 Z';
+  'M 251.1 -4.2 L 249.3 4.7 L 247.2 13.4 L 244.4 21.7 L 241.3 29.9 L 237.5 37.8 L 233.1 45.2 L 228.1 52.2 L 222.9 59.0 L 217.1 65.4 L 210.4 70.8 L 203.1 75.2 L 196.0 79.8 L 188.3 83.2 L 180.5 86.5 L 172.4 88.5 L 164.1 89.9 L 155.8 91.0 L 147.5 90.9 L 139.2 90.5 L 131.0 89.4 L 122.9 87.6 L 115.0 85.1 L 107.5 81.5 L 100.2 77.7 L 93.0 73.7 L 86.7 68.3 L 80.9 62.4 L 75.4 56.3 L 70.4 49.8 L 66.0 42.9 L 62.2 35.6 L 58.6 28.1 L 55.6 20.4 L 53.4 12.4 L 52.5 4.1 L 50.9 -4.2 L 49.9 -12.8 L 50.6 -21.3 L 51.5 -29.9 L 54.2 -38.2 L 57.0 -46.4 L 61.1 -54.1 L 66.5 -60.9 L 72.8 -66.9 L 79.6 -72.1 L 87.0 -76.3 L 94.3 -80.2 L 102.1 -82.9 L 109.7 -85.3 L 117.2 -87.4 L 124.8 -88.8 L 132.4 -90.0 L 139.9 -91.0 L 147.5 -91.3 L 155.2 -91.9 L 162.9 -91.4 L 170.6 -90.6 L 178.7 -90.0 L 186.9 -88.7 L 195.5 -87.4 L 203.9 -84.8 L 212.6 -81.8 L 220.7 -77.5 L 229.0 -72.6 L 236.2 -66.3 L 242.1 -58.8 L 245.2 -49.8 L 248.8 -41.1 L 251.6 -32.1 L 252.3 -22.7 L 252.1 -13.4 Z';
 
 interface MirrorPovCopy {
   sectionLabel: string;
@@ -121,16 +125,11 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
 
   const lensMaskId = `pov-lens-mask-${uid}`;
   const lensClipId = `pov-lens-clip-${uid}`;
-  const goldRimGradId = `pov-gold-rim-${uid}`;
-  const goldBridgeGradId = `pov-gold-bridge-${uid}`;
-  const goldSpecularGradId = `pov-gold-spec-${uid}`;
   const arSheenGradId = `pov-ar-sheen-${uid}`;
   const frameShadowId = `pov-frame-shadow-${uid}`;
-  const nosePadGradId = `pov-nose-pad-${uid}`;
 
-  // Optional drop-in overrides (probed once on mount with zero console errors)
-  const [photoSrc, setPhotoSrc] = useState<string>(MIRROR_WOMAN_PHOTO);
-  const [hasCustomGlassesPng, setHasCustomGlassesPng] = useState(false);
+  // Real optician portrait & optional scrubbed video override
+  const photoSrc = OPTICIAN_MIRROR_PHOTO;
   const [hasCustomVideo, setHasCustomVideo] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
 
@@ -151,7 +150,6 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
   const maskTransformGroupRef = useRef<SVGGElement | null>(null);
   const frameTransformGroupRef = useRef<SVGGElement | null>(null);
   const frameOpacityGroupRef = useRef<SVGGElement | null>(null);
-  const bridgeGroupRef = useRef<SVGGElement | null>(null);
   const glintTranslateGroupRef = useRef<SVGGElement | null>(null);
   const glintRectRef = useRef<SVGRectElement | null>(null);
 
@@ -169,19 +167,22 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
   const isVisibleRef = useRef<boolean>(false);
   const reducedMotionRef = useRef<boolean>(false);
 
-  // One-time silent probe for optional user-uploaded assets in public/images/ or public/videos/
+  const coverRect = computeCoverRect(
+    svgSize.w,
+    svgSize.h,
+    OPTICIAN_PHOTO_ASPECT,
+    OPTICIAN_FOCAL_X,
+    OPTICIAN_FOCAL_Y
+  );
+
+  // One-time silent probe for optional scrubbed video in public/videos/
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const [customPhoto, customGlasses, customVideo] = await Promise.all([
-        probeOptionalAsset(CUSTOM_MIRROR_WOMAN_OVERRIDE, 'image/'),
-        probeOptionalAsset(POV_GLASSES_PNG, 'image/'),
-        probeOptionalAsset(POV_VIDEO_URL, 'video/'),
-      ]);
-      if (cancelled) return;
-      if (customPhoto) setPhotoSrc(CUSTOM_MIRROR_WOMAN_OVERRIDE);
-      if (customGlasses) setHasCustomGlassesPng(true);
-      if (customVideo) setHasCustomVideo(true);
+      const customVideo = await probeOptionalAsset(POV_VIDEO_URL, 'video/');
+      if (!cancelled && customVideo) {
+        setHasCustomVideo(true);
+      }
     })();
     return () => {
       cancelled = true;
@@ -236,7 +237,7 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
       }
       if (sharpImageTransformRef.current) {
         const originX = w * 0.5;
-        const originY = h * 0.38;
+        const originY = h * 0.34;
         sharpImageTransformRef.current.setAttribute(
           'transform',
           `translate(${originX.toFixed(1)}, ${originY.toFixed(1)}) scale(${frame.photoScale.toFixed(4)}) translate(${(-originX).toFixed(1)}, ${(-originY).toFixed(1)})`
@@ -258,16 +259,17 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
         }
       }
 
-      // 2. Synchronized Dual-Lens Optical Mask + Brushed-Gold Eyewear Frame Transform
-      // Because the 16:9 portrait uses xMidYMid slice, face size scales directly with mirror height `h`
-      // on both wide desktop and portrait mobile! Keeping base width tied to `h` aligns both lenses
-      // pixel-for-pixel across her eyes on every viewport.
-      const desiredBaseWidth = Math.min(w * 0.88, h * 0.56);
-      const unitScale = (desiredBaseWidth / 560) * frame.glassesScale;
+      // 2. Synchronized Dual-Lens Optical Mask + Real Photorealistic Optical Frame Transform
+      // Sized generously for authentic first-person POV clarity: frames Zayneb's face & boutique crisply
+      const isWideDesktop = w >= 768;
+      const desiredBaseWidth = isWideDesktop
+        ? Math.min(w * 0.86, h * 0.84)
+        : Math.min(w * 0.94, h * 0.80);
+      const unitScale = (desiredBaseWidth / 620) * frame.glassesScale;
 
-      // Woman's eyes sit right at ~37.5% height in the centered mirror portrait
-      const targetEyeY = h * 0.375;
-      const glassesCenterX = w * 0.5;
+      // Center optical frame smoothly at eye level across desktop & mobile
+      const glassesCenterX = isWideDesktop ? w * 0.52 : w * 0.5;
+      const targetEyeY = isWideDesktop ? h * 0.34 : h * 0.32;
       const glassesCenterY = targetEyeY + frame.glassesOffsetYRatio * h;
 
       const svgTransform = `translate(${glassesCenterX.toFixed(2)}, ${glassesCenterY.toFixed(2)}) rotate(${frame.glassesTiltDeg.toFixed(2)}) scale(${unitScale.toFixed(4)})`;
@@ -283,9 +285,6 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
       }
       if (frameOpacityGroupRef.current) {
         frameOpacityGroupRef.current.style.opacity = frame.glassesOpacity.toFixed(4);
-      }
-      if (bridgeGroupRef.current) {
-        bridgeGroupRef.current.style.opacity = frame.bridgeOpacity.toFixed(4);
       }
 
       // Diagonal #0F8B80 anti-reflective glass coating glint sweep
@@ -476,7 +475,7 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
                 ref={blurredLayerRef}
                 className="absolute inset-0 will-change-transform"
                 style={{
-                  transformOrigin: '50% 38%',
+                  transformOrigin: '50% 34%',
                   transform: 'scale3d(1.03, 1.03, 1)',
                 }}
               >
@@ -485,7 +484,7 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
                   alt={t.photoAlt}
                   referrerPolicy="no-referrer"
                   onError={() => setPhotoFailed(true)}
-                  className="w-full h-full object-cover object-center blur-[15px] scale-[1.06] brightness-[0.97] select-none pointer-events-none"
+                  className="w-full h-full object-cover object-[70%_28%] blur-[15px] scale-[1.06] brightness-[0.97] select-none pointer-events-none"
                 />
               </div>
             )}
@@ -515,7 +514,7 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
                 ref={fullSharpLayerRef}
                 className="absolute inset-0 will-change-[transform,opacity]"
                 style={{
-                  transformOrigin: '50% 38%',
+                  transformOrigin: '50% 34%',
                   transform: 'scale3d(1.03, 1.03, 1)',
                   opacity: 0,
                 }}
@@ -525,12 +524,12 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
                   alt=""
                   aria-hidden="true"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-center select-none pointer-events-none"
+                  className="w-full h-full object-cover object-[70%_28%] select-none pointer-events-none"
                 />
               </div>
             )}
 
-            {/* LAYER 3: Pixel-Locked Dual-Lens Clarity Mask + Photorealistic Brushed-Gold POV Eyewear */}
+            {/* LAYER 3: Pixel-Locked Dual-Lens Clarity Mask + Real Photorealistic Optical Frame */}
             <svg
               width={svgSize.w}
               height={svgSize.h}
@@ -539,7 +538,7 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
               aria-hidden="true"
             >
               <defs>
-                {/* Synchronized Dual-Lens Optical Clarity Mask */}
+                {/* Synchronized Dual-Lens Optical Clarity Mask locked to the real frame rims */}
                 <mask id={lensMaskId} maskUnits="userSpaceOnUse">
                   <rect width={svgSize.w} height={svgSize.h} fill="black" />
                   <g ref={maskTransformGroupRef}>
@@ -554,55 +553,24 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
                   <path d={RIGHT_LENS_PATH} />
                 </clipPath>
 
-                {/* High-Precision Brushed Gold Multi-Stop Metallic Gradient */}
-                <linearGradient id={goldRimGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#F4E1B3" />
-                  <stop offset="22%" stopColor="#E5C98B" />
-                  <stop offset="48%" stopColor="#B89352" />
-                  <stop offset="70%" stopColor="#7C5E2A" />
-                  <stop offset="88%" stopColor="#D7B774" />
-                  <stop offset="100%" stopColor="#F4E1B3" />
-                </linearGradient>
-
-                <linearGradient id={goldBridgeGradId} x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#FFF5D9" />
-                  <stop offset="32%" stopColor="#E5C98B" />
-                  <stop offset="68%" stopColor="#9C783C" />
-                  <stop offset="100%" stopColor="#6B4F21" />
-                </linearGradient>
-
-                <linearGradient id={goldSpecularGradId} x1="10%" y1="0%" x2="90%" y2="100%">
-                  <stop offset="0%" stopColor="#FFFDF5" stopOpacity="0.92" />
-                  <stop offset="35%" stopColor="#F6E5BC" stopOpacity="0.45" />
-                  <stop offset="65%" stopColor="#FFFFFF" stopOpacity="0.12" />
-                  <stop offset="100%" stopColor="#FFF8E2" stopOpacity="0.82" />
-                </linearGradient>
-
-                {/* Translucent Silicone Nose Pad Gradient */}
-                <radialGradient id={nosePadGradId} cx="38%" cy="32%" r="68%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.82" />
-                  <stop offset="55%" stopColor="#F4EFE4" stopOpacity="0.52" />
-                  <stop offset="100%" stopColor="#B89352" stopOpacity="0.30" />
-                </radialGradient>
-
                 {/* Emerald-Turquoise (#0F8B80) Optical Anti-Reflective Coating Glint */}
                 <linearGradient id={arSheenGradId} x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#0F8B80" stopOpacity="0" />
-                  <stop offset="24%" stopColor="#0F8B80" stopOpacity="0.22" />
-                  <stop offset="48%" stopColor="#85E6E1" stopOpacity="0.38" />
-                  <stop offset="56%" stopColor="#FFFFFF" stopOpacity="0.34" />
-                  <stop offset="76%" stopColor="#0F8B80" stopOpacity="0.18" />
+                  <stop offset="24%" stopColor="#0F8B80" stopOpacity="0.18" />
+                  <stop offset="48%" stopColor="#85E6E1" stopOpacity="0.30" />
+                  <stop offset="56%" stopColor="#FFFFFF" stopOpacity="0.28" />
+                  <stop offset="76%" stopColor="#0F8B80" stopOpacity="0.15" />
                   <stop offset="100%" stopColor="#0F8B80" stopOpacity="0" />
                 </linearGradient>
 
                 {/* Soft Depth-of-Field Shadow for 3D POV Eyewear Hover */}
-                <filter id={frameShadowId} x="-20%" y="-25%" width="140%" height="160%">
+                <filter id={frameShadowId} x="-15%" y="-25%" width="130%" height="160%">
                   <feDropShadow
                     dx="0"
                     dy="10"
                     stdDeviation="8"
                     floodColor="#14171A"
-                    floodOpacity="0.22"
+                    floodOpacity="0.24"
                   />
                 </filter>
               </defs>
@@ -613,35 +581,23 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
                   <g ref={sharpImageTransformRef}>
                     <image
                       href={photoSrc}
-                      x="0"
-                      y="0"
-                      width={svgSize.w}
-                      height={svgSize.h}
-                      preserveAspectRatio="xMidYMid slice"
+                      x={coverRect.x}
+                      y={coverRect.y}
+                      width={coverRect.width}
+                      height={coverRect.height}
+                      preserveAspectRatio="none"
                     />
                   </g>
                 </g>
               )}
 
-              {/* Photorealistic Thin Brushed-Gold Optical Frame (or Custom Transparent PNG) */}
+              {/* Real Photorealistic Havana Tortoiseshell & Champagne-Gold Optical Frame */}
               <g ref={frameOpacityGroupRef}>
                 <g ref={frameTransformGroupRef}>
-                  {/* Optical Glass Coating + Animated #0F8B80 Anti-Reflective Diagonal Sheen */}
+                  {/* Delicate Optical Anti-Reflective Coating Sheen Clipped Inside Both Lenses */}
                   <g clipPath={`url(#${lensClipId})`}>
-                    {/* Delicate glass refraction tint along upper rim */}
-                    <path
-                      d={LEFT_LENS_PATH}
-                      fill="rgba(255, 255, 255, 0.035)"
-                      stroke="rgba(255, 255, 255, 0.55)"
-                      strokeWidth="1.8"
-                    />
-                    <path
-                      d={RIGHT_LENS_PATH}
-                      fill="rgba(255, 255, 255, 0.035)"
-                      stroke="rgba(255, 255, 255, 0.55)"
-                      strokeWidth="1.8"
-                    />
-                    {/* Subtle diagonal anti-reflective emerald coating sheen */}
+                    <path d={LEFT_LENS_PATH} fill="rgba(255, 255, 255, 0.025)" />
+                    <path d={RIGHT_LENS_PATH} fill="rgba(255, 255, 255, 0.025)" />
                     <g ref={glintTranslateGroupRef} transform="translate(-300, 0) rotate(22)">
                       <rect
                         ref={glintRectRef}
@@ -655,184 +611,18 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
                     </g>
                   </g>
 
-                  {hasCustomGlassesPng ? (
+                  {/* Real Photorealistic Transparent Optical Frame Photograph */}
+                  <g filter={`url(#${frameShadowId})`}>
                     <image
-                      href={POV_GLASSES_PNG}
+                      data-testid="real-pov-optical-frame"
+                      href={REAL_OPTICAL_FRAME_PNG}
                       x="-310"
-                      y="-135"
+                      y="-109.22"
                       width="620"
-                      height="270"
+                      height="218.44"
                       preserveAspectRatio="xMidYMid meet"
                     />
-                  ) : (
-                    <g filter={`url(#${frameShadowId})`}>
-                      {/* Subtle Out-of-Focus Peripheral Gold Temples Extending Back */}
-                      <path
-                        d="M -274 -22 L -360 -28"
-                        stroke={`url(#${goldBridgeGradId})`}
-                        strokeWidth="4.2"
-                        strokeLinecap="round"
-                        opacity="0.58"
-                      />
-                      <path
-                        d="M 274 -22 L 360 -28"
-                        stroke={`url(#${goldBridgeGradId})`}
-                        strokeWidth="4.2"
-                        strokeLinecap="round"
-                        opacity="0.58"
-                      />
-
-                      {/* Sculpted Metallic Corner Endpieces & Precision Hinges */}
-                      <path
-                        d="M -248 -24 L -275 -24 C -280 -24 -282 -21 -282 -17 C -282 -13 -279 -10 -274 -10 L -249 -10 Z"
-                        fill={`url(#${goldBridgeGradId})`}
-                        stroke="#6B4F21"
-                        strokeWidth="0.7"
-                      />
-                      <path
-                        d="M 248 -24 L 275 -24 C 280 -24 282 -21 282 -17 C 282 -13 279 -10 274 -10 L 249 -10 Z"
-                        fill={`url(#${goldBridgeGradId})`}
-                        stroke="#6B4F21"
-                        strokeWidth="0.7"
-                      />
-                      {/* Micro-rivet specular dots on corner endpieces */}
-                      <circle cx="-264" cy="-17" r="1.5" fill="#FFF7DF" opacity="0.88" />
-                      <circle cx="-271" cy="-17" r="1.2" fill="#7C5E2A" opacity="0.85" />
-                      <circle cx="264" cy="-17" r="1.5" fill="#FFF7DF" opacity="0.88" />
-                      <circle cx="271" cy="-17" r="1.2" fill="#7C5E2A" opacity="0.85" />
-
-                      {/* Center Bridge & Translucent Silicone Nose Pads (dissolve early in Beat 3) */}
-                      <g ref={bridgeGroupRef}>
-                        {/* Delicate Curved Gold Nose Pad Arms */}
-                        <path
-                          d="M -35 -12 C -30 -4 -26 6 -23 15"
-                          fill="none"
-                          stroke={`url(#${goldBridgeGradId})`}
-                          strokeWidth="2.1"
-                          strokeLinecap="round"
-                        />
-                        <path
-                          d="M 35 -12 C 30 -4 26 6 23 15"
-                          fill="none"
-                          stroke={`url(#${goldBridgeGradId})`}
-                          strokeWidth="2.1"
-                          strokeLinecap="round"
-                        />
-
-                        {/* Realistic Translucent Silicone Teardrop Nose Pads */}
-                        <ellipse
-                          cx="-22"
-                          cy="22"
-                          rx="6.2"
-                          ry="12.5"
-                          transform="rotate(-10 -22 22)"
-                          fill={`url(#${nosePadGradId})`}
-                          stroke="rgba(184,147,82,0.55)"
-                          strokeWidth="0.9"
-                        />
-                        <ellipse
-                          cx="-23.5"
-                          cy="18.5"
-                          rx="1.8"
-                          ry="4.2"
-                          transform="rotate(-10 -23.5 18.5)"
-                          fill="#FFFFFF"
-                          opacity="0.65"
-                        />
-                        <ellipse
-                          cx="22"
-                          cy="22"
-                          rx="6.2"
-                          ry="12.5"
-                          transform="rotate(10 22 22)"
-                          fill={`url(#${nosePadGradId})`}
-                          stroke="rgba(184,147,82,0.55)"
-                          strokeWidth="0.9"
-                        />
-                        <ellipse
-                          cx="23.5"
-                          cy="18.5"
-                          rx="1.8"
-                          ry="4.2"
-                          transform="rotate(10 23.5 18.5)"
-                          fill="#FFFFFF"
-                          opacity="0.65"
-                        />
-
-                        {/* Sculpted Arched Metallic Bridge */}
-                        <path
-                          d="M -36 -25 C -20 -42 20 -42 36 -25"
-                          fill="none"
-                          stroke="#5C431C"
-                          strokeWidth="6.4"
-                          strokeLinecap="round"
-                        />
-                        <path
-                          d="M -36 -25 C -20 -42 20 -42 36 -25"
-                          fill="none"
-                          stroke={`url(#${goldBridgeGradId})`}
-                          strokeWidth="4.8"
-                          strokeLinecap="round"
-                        />
-                        <path
-                          d="M -31 -27 C -17 -40 17 -40 31 -27"
-                          fill="none"
-                          stroke="#FFF8E2"
-                          strokeWidth="1.2"
-                          strokeLinecap="round"
-                          opacity="0.82"
-                        />
-                      </g>
-
-                      {/* Outer Shadowed Rim Bevel (Depth) */}
-                      <path
-                        d={LEFT_LENS_PATH}
-                        fill="none"
-                        stroke="#5E451E"
-                        strokeWidth="7.2"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d={RIGHT_LENS_PATH}
-                        fill="none"
-                        stroke="#5E451E"
-                        strokeWidth="7.2"
-                        strokeLinejoin="round"
-                      />
-
-                      {/* Main Brushed-Gold Metallic Eyewear Rims */}
-                      <path
-                        d={LEFT_LENS_PATH}
-                        fill="none"
-                        stroke={`url(#${goldRimGradId})`}
-                        strokeWidth="5.4"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d={RIGHT_LENS_PATH}
-                        fill="none"
-                        stroke={`url(#${goldRimGradId})`}
-                        strokeWidth="5.4"
-                        strokeLinejoin="round"
-                      />
-
-                      {/* Razor-Thin Specular Metallic Rim Sheen */}
-                      <path
-                        d={LEFT_LENS_PATH}
-                        fill="none"
-                        stroke={`url(#${goldSpecularGradId})`}
-                        strokeWidth="1.35"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d={RIGHT_LENS_PATH}
-                        fill="none"
-                        stroke={`url(#${goldSpecularGradId})`}
-                        strokeWidth="1.35"
-                        strokeLinejoin="round"
-                      />
-                    </g>
-                  )}
+                  </g>
                 </g>
               </g>
             </svg>

@@ -1,12 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  computeCoverRect,
   computeMirrorPovFrame,
   computeScrollProgress,
   getActiveBeat,
   LERP_SMOOTHING,
   stepSmoothedProgress,
 } from './mirrorPovMath';
+
+test('computeCoverRect matches CSS object-cover focal-point alignment on desktop and mobile', () => {
+  const aspect = 2720 / 1530;
+  // Portrait mobile stage (358x720) with focalX=0.70 centers optician eyes (~64.2% X) near stage midpoint
+  const mobile = computeCoverRect(358, 720, aspect, 0.70, 0.28);
+  assert.equal(mobile.y, 0);
+  assert.equal(mobile.height, 720);
+  assert.ok(mobile.width > 1279 && mobile.width < 1281);
+  const mobileEyeX = mobile.x + 0.642 * mobile.width;
+  assert.ok(Math.abs(mobileEyeX - 358 * 0.5) < 6);
+
+  // Ultra-wide stage (2000x800) scales to width and shifts vertically via focalY
+  const wide = computeCoverRect(2000, 800, aspect, 0.70, 0.28);
+  assert.equal(wide.x, 0);
+  assert.equal(wide.width, 2000);
+  assert.ok(wide.height > 1124);
+  assert.ok(wide.y < 0);
+});
 
 test('computeScrollProgress maps sticky scroll geometry cleanly to [0, 1]', () => {
   // 2700px outer section in 1000px viewport => 1700px scrollable range
