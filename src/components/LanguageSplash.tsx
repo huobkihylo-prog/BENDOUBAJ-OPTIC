@@ -13,41 +13,33 @@ const LANGUAGE_OPTIONS: Array<{
   code: Language;
   shortCode: string;
   nativeName: string;
-  maisonKicker: string;
   headingText: string;
   subtitleText: string;
   continueText: string;
-  footerSignature: string;
 }> = [
   {
     code: 'fr',
     shortCode: 'FR',
     nativeName: 'Français',
-    maisonKicker: 'Maison d’Optique · Chichaoua',
     headingText: 'Choisissez votre langue',
     subtitleText: 'Bienvenue dans votre espace optique et optométrie',
     continueText: 'Continuer',
-    footerSignature: 'Avenue Ennahda · Chichaoua',
   },
   {
     code: 'ar',
     shortCode: 'ع',
     nativeName: 'العربية',
-    maisonKicker: 'دار البصريات · شيشاوة',
     headingText: 'اختر لغتك',
     subtitleText: 'مرحباً بكم في فضائكم للبصريات وقياس البصر',
     continueText: 'متابعة',
-    footerSignature: 'شارع النهضة · شيشاوة',
   },
   {
     code: 'en',
     shortCode: 'EN',
     nativeName: 'English',
-    maisonKicker: 'Optical House · Chichaoua',
     headingText: 'Choose your language',
     subtitleText: 'Welcome to your optical & optometry boutique',
     continueText: 'Continue',
-    footerSignature: 'Avenue Ennahda · Chichaoua',
   },
 ];
 
@@ -136,17 +128,10 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
               aria-hidden="true"
             />
 
-            {/* Quiet Unboxed Maison Kicker (Zero Pills) */}
-            <p
-              dir={isArabic ? 'rtl' : 'ltr'}
-              lang={selected}
-              className="text-[10.5px] sm:text-[11.5px] font-medium text-[#7C7466] tracking-[0.14em] mb-2 sm:mb-4"
-            >
-              {activeOption.maisonKicker}
-            </p>
-
             {/* Crystal-Clear 2K Transparent BENDOUBAJ Logo */}
-            <BrandLogo variant="stacked" />
+            <div className="pt-1 sm:pt-1.5">
+              <BrandLogo variant="stacked" />
+            </div>
           </div>
 
           {/* MIDDLE TICKET PERFORATION BRIDGE: True Transparent Semi-Circular Side Notches */}
@@ -300,15 +285,6 @@ export const LanguageSplash: React.FC<LanguageSplashProps> = ({
                 aria-hidden="true"
               />
             </button>
-
-            {/* Quiet Boutique Footer Footnote (Unboxed) */}
-            <p
-              dir={isArabic ? 'rtl' : 'ltr'}
-              lang={selected}
-              className="mt-2.5 sm:mt-4 text-[10.5px] sm:text-[11.5px] text-[#8C949C] tracking-[0.04em]"
-            >
-              {activeOption.footerSignature}
-            </p>
           </div>
         </div>
       </div>
