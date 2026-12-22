@@ -1,11 +1,11 @@
 import type { ColorOption, Product } from '../types/store';
 
 /**
- * Full-screen FHD/4K editorial background photograph for the Welcome language screen.
- * Replace this path/URL at any time with your own boutique photograph.
+ * Full-screen editorial background photograph for the Welcome language screen.
+ * Real interior view of BENDOUBAJ OPTIC & OPTOMETRY in Chichaoua.
  */
 export const WELCOME_BG_IMAGE =
-  '/src/assets/images/welcome_optical_backdrop_1797257257027.jpg';
+  '/assets/aistudio/WhatsApp_Image_2026-12-21_at_22.17.11_224e098d.jpeg';
 
 /**
  * Full-screen FHD/4K editorial background photograph for the Hero section.
@@ -26,8 +26,8 @@ export const KIDS_CORNER_IMAGE =
   '/src/assets/images/kids_vision_smiling_1797257259217.jpg';
 
 export const BOUTIQUE_IMAGES = {
-  // Real attached boutique assets
-  logo: '/assets/aistudio/images_08c5905b.jpg',
+  // Real attached boutique assets & 2K transparent official brand logo
+  logo: '/images/bendoubaj-logo-2k.png',
   interior: '/assets/aistudio/AF1QipPBH_H-tgQvwk2rB0yvT4y1IecdfhN3wiRiI7hhw408-h544-k-no_93b2b080.jpeg',
   facade: '/assets/aistudio/OIP_0de426a8.webp',
   examRoom: '/assets/aistudio/AF1QipM7NJtpEg8fiy69mFhK9diPgiBgU7RUj-SOcrTQw1920-h1080-k-no_97438999.jpeg',

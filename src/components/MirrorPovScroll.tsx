@@ -15,8 +15,8 @@ import {
 const OPTICIAN_MIRROR_PHOTO =
   '/assets/aistudio/Gemini_Generated_Image_0719c1d3d74678b0__1__ed7b1da0.jpeg';
 const OPTICIAN_PHOTO_ASPECT = 2720 / 1530;
-const OPTICIAN_FOCAL_X = 0.70;
-const OPTICIAN_FOCAL_Y = 0.28;
+const OPTICIAN_FOCAL_DESKTOP = { x: 0.5, y: 0.28 } as const;
+const OPTICIAN_FOCAL_MOBILE = { x: 0.68, y: 0.35 } as const;
 const REAL_OPTICAL_FRAME_PNG = '/images/pov-glasses-real.png';
 const POV_VIDEO_URL = '/videos/pov-mirror.mp4';
 
@@ -167,12 +167,14 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
   const isVisibleRef = useRef<boolean>(false);
   const reducedMotionRef = useRef<boolean>(false);
 
+  const isDesktopStage = svgSize.w >= 768;
+  const activeFocal = isDesktopStage ? OPTICIAN_FOCAL_DESKTOP : OPTICIAN_FOCAL_MOBILE;
   const coverRect = computeCoverRect(
     svgSize.w,
     svgSize.h,
     OPTICIAN_PHOTO_ASPECT,
-    OPTICIAN_FOCAL_X,
-    OPTICIAN_FOCAL_Y
+    activeFocal.x,
+    activeFocal.y
   );
 
   // One-time silent probe for optional scrubbed video in public/videos/
@@ -263,13 +265,13 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
       // Sized generously for authentic first-person POV clarity: frames Zayneb's face & boutique crisply
       const isWideDesktop = w >= 768;
       const desiredBaseWidth = isWideDesktop
-        ? Math.min(w * 0.86, h * 0.84)
+        ? Math.min(w * 0.78, h * 0.94)
         : Math.min(w * 0.94, h * 0.80);
       const unitScale = (desiredBaseWidth / 620) * frame.glassesScale;
 
-      // Center optical frame smoothly at eye level across desktop & mobile
-      const glassesCenterX = isWideDesktop ? w * 0.52 : w * 0.5;
-      const targetEyeY = isWideDesktop ? h * 0.34 : h * 0.32;
+      // Center optical frame smoothly at eye level across full-bleed desktop & mobile
+      const glassesCenterX = isWideDesktop ? w * 0.54 : w * 0.5;
+      const targetEyeY = isWideDesktop ? h * 0.36 : h * 0.34;
       const glassesCenterY = targetEyeY + frame.glassesOffsetYRatio * h;
 
       const svgTransform = `translate(${glassesCenterX.toFixed(2)}, ${glassesCenterY.toFixed(2)}) rotate(${frame.glassesTiltDeg.toFixed(2)}) scale(${unitScale.toFixed(4)})`;
@@ -445,89 +447,85 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
       aria-label={t.sectionLabel}
       data-testid="mirror-pov-section"
       data-beat="1"
-      className="relative h-[240vh] md:h-[270vh] bg-[#F7F6F2] border-y border-[#E6E4DF]"
+      className="relative w-full h-[240vh] md:h-[270vh] m-0 p-0 bg-[#09090B]"
     >
-      {/* Pinned Architectural Boutique Mirror Stage */}
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#F7F6F2] flex flex-col justify-center px-2.5 sm:px-6 lg:px-10 pt-[76px] sm:pt-[84px] pb-3 sm:pb-5 lg:pb-7">
-        {/* Architectural Floor-to-Ceiling Optical Boutique Mirror Frame */}
-        <div className="relative w-full max-w-[1320px] h-full mx-auto bg-white p-[6px] sm:p-[10px] rounded-[18px] md:rounded-[24px] border border-[#E6E4DF] shadow-[0_24px_64px_-24px_rgba(20,23,26,0.14),0_2px_10px_rgba(20,23,26,0.04)] flex flex-col">
-          {/* Inner Glass Mirror Surface */}
+      {/* Full-Width Edge-to-Edge Sticky Showcase Stage (Zero Side Margins or Outer Card Borders) */}
+      <div
+        ref={mirrorViewportRef}
+        data-testid="mirror-pov-stage"
+        className="sticky top-0 w-full min-h-[90vh] h-[100svh] md:min-h-screen m-0 p-0 overflow-hidden bg-[#09090B]"
+      >
+        {/* Optional Scrubbed Video Slot (activates automatically if /videos/pov-mirror.mp4 exists) */}
+        {hasCustomVideo && (
+          <video
+            ref={videoRef}
+            src={POV_VIDEO_URL}
+            muted
+            playsInline
+            preload="auto"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+        )}
+
+        {/* LAYER 1: Pre-Blurred Base Reflection (Static GPU-cached blur — never animated!) */}
+        {!hasCustomVideo && !photoFailed && (
           <div
-            ref={mirrorViewportRef}
-            data-testid="mirror-pov-stage"
-            className="relative flex-1 w-full h-full rounded-[12px] md:rounded-[16px] overflow-hidden bg-[#EFECE5] border border-[#E6E4DF]/80"
+            ref={blurredLayerRef}
+            className="absolute inset-0 will-change-transform"
+            style={{
+              transformOrigin: '50% 34%',
+              transform: 'scale3d(1.03, 1.03, 1)',
+            }}
           >
-            {/* Optional Scrubbed Video Slot (activates automatically if /videos/pov-mirror.mp4 exists) */}
-            {hasCustomVideo && (
-              <video
-                ref={videoRef}
-                src={POV_VIDEO_URL}
-                muted
-                playsInline
-                preload="auto"
-                className="absolute inset-0 w-full h-full object-cover object-center"
-              />
-            )}
-
-            {/* LAYER 1: Pre-Blurred Base Reflection (Static GPU-cached blur — never animated!) */}
-            {!hasCustomVideo && !photoFailed && (
-              <div
-                ref={blurredLayerRef}
-                className="absolute inset-0 will-change-transform"
-                style={{
-                  transformOrigin: '50% 34%',
-                  transform: 'scale3d(1.03, 1.03, 1)',
-                }}
-              >
-                <img
-                  src={photoSrc}
-                  alt={t.photoAlt}
-                  referrerPolicy="no-referrer"
-                  onError={() => setPhotoFailed(true)}
-                  className="w-full h-full object-cover object-[70%_28%] blur-[15px] scale-[1.06] brightness-[0.97] select-none pointer-events-none"
-                />
-              </div>
-            )}
-
-            {/* Fallback graceful sunlit boutique surface if portrait ever fails */}
-            {photoFailed && (
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-br from-[#F7F6F2] via-[#ECE7DC] to-[#DFD8CA]"
-              />
-            )}
-
-            {/* Subtle Optical Eye-Strain Glare Haze (fades out as full clarity arrives) */}
-            <div
-              ref={hazeLayerRef}
-              aria-hidden="true"
-              className="absolute inset-0 pointer-events-none will-change-[opacity]"
-              style={{
-                background:
-                  'radial-gradient(ellipse 75% 65% at 50% 40%, rgba(255,255,255,0.22) 0%, rgba(247,246,242,0.14) 55%, rgba(20,23,26,0.08) 100%)',
-              }}
+            <img
+              src={photoSrc}
+              alt={t.photoAlt}
+              referrerPolicy="no-referrer"
+              onError={() => setPhotoFailed(true)}
+              className="absolute inset-0 w-full h-full object-cover object-[68%_35%] md:object-[center_28%] blur-[15px] scale-[1.06] brightness-[0.97] select-none pointer-events-none"
             />
+          </div>
+        )}
 
-            {/* LAYER 2: Full-Mirror 10/10 Crystal-Clear HD Reflection (crossfades 0->1 in Beat 3) */}
-            {!hasCustomVideo && !photoFailed && (
-              <div
-                ref={fullSharpLayerRef}
-                className="absolute inset-0 will-change-[transform,opacity]"
-                style={{
-                  transformOrigin: '50% 34%',
-                  transform: 'scale3d(1.03, 1.03, 1)',
-                  opacity: 0,
-                }}
-              >
-                <img
-                  src={photoSrc}
-                  alt=""
-                  aria-hidden="true"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-[70%_28%] select-none pointer-events-none"
-                />
-              </div>
-            )}
+        {/* Fallback graceful sunlit boutique surface if portrait ever fails */}
+        {photoFailed && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-br from-[#181B1E] via-[#121518] to-[#09090B]"
+          />
+        )}
+
+        {/* Subtle Optical Eye-Strain Glare Haze (fades out as full clarity arrives) */}
+        <div
+          ref={hazeLayerRef}
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none will-change-[opacity]"
+          style={{
+            background:
+              'radial-gradient(ellipse 75% 65% at 50% 40%, rgba(255,255,255,0.22) 0%, rgba(247,246,242,0.14) 55%, rgba(20,23,26,0.10) 100%)',
+          }}
+        />
+
+        {/* LAYER 2: Full-Width 10/10 Crystal-Clear HD Reflection (crossfades 0->1 in Beat 3) */}
+        {!hasCustomVideo && !photoFailed && (
+          <div
+            ref={fullSharpLayerRef}
+            className="absolute inset-0 will-change-[transform,opacity]"
+            style={{
+              transformOrigin: '50% 34%',
+              transform: 'scale3d(1.03, 1.03, 1)',
+              opacity: 0,
+            }}
+          >
+            <img
+              src={photoSrc}
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover object-[68%_35%] md:object-[center_28%] select-none pointer-events-none"
+            />
+          </div>
+        )}
 
             {/* LAYER 3: Pixel-Locked Dual-Lens Clarity Mask + Real Photorealistic Optical Frame */}
             <svg
@@ -627,154 +625,140 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
               </g>
             </svg>
 
-            {/* Subtle Warm Daylight Finale Glow (Beat 4) */}
+        {/* Subtle Warm Daylight Finale Glow (Beat 4) */}
+        <div
+          ref={warmGlowLayerRef}
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none will-change-[opacity]"
+          style={{
+            opacity: 0,
+            background:
+              'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(255,250,240,0.26) 0%, rgba(15,139,128,0.04) 45%, transparent 78%)',
+          }}
+        />
+
+        {/* Seamless Top Dark-to-Transparent & Bottom Depth Gradient Transition Overlay */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#09090B]/70 via-transparent via-22% to-black/40"
+        />
+
+        {/* FLOATING FROSTED CAPTIONS — BEATS 1, 2, 3 (positioned safely below fixed navbar) */}
+        <div className="absolute inset-x-0 top-[82px] sm:top-[92px] z-20 flex justify-center px-4 pointer-events-none">
+          <div className="relative w-full max-w-[540px] min-h-[76px]">
+            {/* Beat 1 Caption */}
             <div
-              ref={warmGlowLayerRef}
-              aria-hidden="true"
-              className="absolute inset-0 pointer-events-none will-change-[opacity]"
-              style={{
-                opacity: 0,
-                background:
-                  'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(255,250,240,0.34) 0%, rgba(15,139,128,0.05) 45%, transparent 78%)',
-              }}
-            />
-
-            {/* Subtle Architectural Mirror Glass Edge Reflections */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 pointer-events-none rounded-[12px] md:rounded-[16px]"
-              style={{
-                boxShadow:
-                  'inset 0 0 0 1px rgba(255,255,255,0.6), inset 0 22px 44px -22px rgba(255,255,255,0.45)',
-                background:
-                  'linear-gradient(122deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 14%, transparent 28%, transparent 86%, rgba(255,255,255,0.10) 100%)',
-              }}
-            />
-
-            {/* Soft Lower Scrim strictly for crisp readability of bottom floating cards */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-44 pointer-events-none bg-gradient-to-t from-[#14171A]/22 via-[#14171A]/6 to-transparent"
-            />
-
-            {/* FLOATING FROSTED ALABASTER CAPTIONS — BEATS 1, 2, 3 (in sunlit top wall space, zero overlap with face or rising glasses) */}
-            <div className="absolute inset-x-0 top-4 sm:top-6 z-20 flex justify-center px-4 pointer-events-none">
-              <div className="relative w-full max-w-[540px] min-h-[76px]">
-                {/* Beat 1 Caption */}
-                <div
-                  ref={caption1Ref}
-                  data-testid="mirror-pov-caption-1"
-                  className="absolute inset-x-0 top-0 rounded-[16px] bg-white/85 backdrop-blur-md border border-[#E6E4DF] shadow-[0_12px_32px_rgba(20,23,26,0.08)] px-5 py-3 sm:px-6 sm:py-3.5 text-center will-change-[transform,opacity]"
-                >
-                  <p className="text-[11px] font-semibold tracking-[0.14em] text-[#0F8B80]">
-                    {t.beat1Tag}
-                  </p>
-                  <p className="mt-1 font-display text-[18px] sm:text-[22px] font-medium text-[#14171A] leading-[1.28]">
-                    {t.beat1Text}
-                  </p>
-                </div>
-
-                {/* Beat 2 Caption */}
-                <div
-                  ref={caption2Ref}
-                  data-testid="mirror-pov-caption-2"
-                  style={{ opacity: 0 }}
-                  className="absolute inset-x-0 top-0 rounded-[16px] bg-white/85 backdrop-blur-md border border-[#E6E4DF] shadow-[0_12px_32px_rgba(20,23,26,0.08)] px-5 py-3 sm:px-6 sm:py-3.5 text-center will-change-[transform,opacity]"
-                >
-                  <p className="text-[11px] font-semibold tracking-[0.14em] text-[#0F8B80]">
-                    {t.beat2Tag}
-                  </p>
-                  <p className="mt-1 font-display text-[18px] sm:text-[22px] font-medium text-[#14171A] leading-[1.28]">
-                    {t.beat2Text}
-                  </p>
-                </div>
-
-                {/* Beat 3 Caption */}
-                <div
-                  ref={caption3Ref}
-                  data-testid="mirror-pov-caption-3"
-                  style={{ opacity: 0 }}
-                  className="absolute inset-x-0 top-0 rounded-[16px] bg-white/85 backdrop-blur-md border border-[#E6E4DF] shadow-[0_12px_32px_rgba(20,23,26,0.08)] px-5 py-3 sm:px-6 sm:py-3.5 text-center will-change-[transform,opacity]"
-                >
-                  <p className="text-[11px] font-semibold tracking-[0.14em] text-[#0F8B80]">
-                    {t.beat3Tag}
-                  </p>
-                  <p className="mt-1 font-display text-[18px] sm:text-[22px] font-medium text-[#14171A] leading-[1.28]">
-                    {t.beat3Text}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* BEAT 4: HAPPY FINALE & DUAL BOUTIQUE CTAS */}
-            <div className="absolute inset-x-0 bottom-6 sm:bottom-8 z-30 flex justify-center px-3.5 sm:px-6 pointer-events-none">
-              <div
-                ref={finaleCardRef}
-                data-testid="mirror-pov-finale"
-                aria-hidden="true"
-                style={{ opacity: 0, pointerEvents: 'none' }}
-                className="w-full max-w-[600px] rounded-[20px] bg-white/90 backdrop-blur-lg border border-[#E6E4DF] shadow-xl px-5 py-5 sm:px-8 sm:py-6 text-center will-change-[transform,opacity]"
-              >
-                <h2 className="font-display text-[24px] sm:text-[32px] font-medium text-[#14171A] leading-[1.16]">
-                  {t.finaleTitle}
-                </h2>
-                <p className="mt-2 text-[13.5px] sm:text-[14.5px] text-[#5A626A] leading-[1.55] max-w-[46ch] mx-auto">
-                  {t.finaleSubtitle}
-                </p>
-
-                <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={onBookAppointment}
-                    className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#0F8B80] hover:bg-[#0c766d] text-white text-[13.5px] sm:text-[14px] font-medium shadow-[0_8px_22px_rgba(15,139,128,0.22)] transition-colors duration-200 cursor-pointer whitespace-nowrap"
-                  >
-                    <Calendar className="w-4 h-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                    <span>{t.ctaBook}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={onExploreCatalog}
-                    className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-white hover:bg-[#F7F6F2] text-[#14171A] border border-[#E6E4DF] text-[13.5px] sm:text-[14px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap"
-                  >
-                    <Glasses className="w-4 h-4 text-[#0F8B80] shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                    <span>{t.ctaCatalog}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* FIRST-8% SUBTLE BOTTOM SCROLL HINT */}
-            <div
-              ref={scrollHintRef}
-              data-testid="mirror-pov-scroll-hint"
-              className="absolute inset-x-0 bottom-3.5 sm:bottom-4 z-20 flex justify-center px-4 pointer-events-none will-change-[opacity]"
+              ref={caption1Ref}
+              data-testid="mirror-pov-caption-1"
+              className="absolute inset-x-0 top-0 rounded-2xl bg-white/85 backdrop-blur-md border border-white/30 shadow-xl px-5 py-3 sm:px-6 sm:py-3.5 text-center will-change-[transform,opacity]"
             >
-              <span className="inline-flex items-center gap-2 text-[12px] font-medium text-white/95 drop-shadow-[0_1px_6px_rgba(20,23,26,0.45)]">
-                <span>{t.scrollHint}</span>
-                <ArrowDown
-                  className="w-3.5 h-3.5 animate-scroll-cue shrink-0"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </span>
+              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#0F8B80]">
+                {t.beat1Tag}
+              </p>
+              <p className="mt-1 font-display text-[18px] sm:text-[22px] font-medium text-[#14171A] leading-[1.28]">
+                {t.beat1Text}
+              </p>
             </div>
 
-            {/* MINIMALIST HAIRLINE PROGRESS HUD */}
+            {/* Beat 2 Caption */}
             <div
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 z-30 h-[2px] bg-[#E6E4DF]"
+              ref={caption2Ref}
+              data-testid="mirror-pov-caption-2"
+              style={{ opacity: 0 }}
+              className="absolute inset-x-0 top-0 rounded-2xl bg-white/85 backdrop-blur-md border border-white/30 shadow-xl px-5 py-3 sm:px-6 sm:py-3.5 text-center will-change-[transform,opacity]"
             >
-              <div
-                ref={progressFillRef}
-                data-testid="mirror-pov-progress"
-                className={`h-full w-full bg-[#0F8B80] will-change-transform ${
-                  isRtl ? 'origin-right' : 'origin-left'
-                }`}
-                style={{ transform: 'scaleX(0)' }}
-              />
+              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#0F8B80]">
+                {t.beat2Tag}
+              </p>
+              <p className="mt-1 font-display text-[18px] sm:text-[22px] font-medium text-[#14171A] leading-[1.28]">
+                {t.beat2Text}
+              </p>
+            </div>
+
+            {/* Beat 3 Caption */}
+            <div
+              ref={caption3Ref}
+              data-testid="mirror-pov-caption-3"
+              style={{ opacity: 0 }}
+              className="absolute inset-x-0 top-0 rounded-2xl bg-white/85 backdrop-blur-md border border-white/30 shadow-xl px-5 py-3 sm:px-6 sm:py-3.5 text-center will-change-[transform,opacity]"
+            >
+              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#0F8B80]">
+                {t.beat3Tag}
+              </p>
+              <p className="mt-1 font-display text-[18px] sm:text-[22px] font-medium text-[#14171A] leading-[1.28]">
+                {t.beat3Text}
+              </p>
             </div>
           </div>
+        </div>
+
+        {/* BEAT 4: FLOATING GLASSMORPHIC CONTENT CARD AT BOTTOM CENTER */}
+        <div className="absolute inset-x-0 bottom-7 sm:bottom-10 z-30 flex justify-center px-4 sm:px-6 pointer-events-none">
+          <div
+            ref={finaleCardRef}
+            data-testid="mirror-pov-finale"
+            aria-hidden="true"
+            style={{ opacity: 0, pointerEvents: 'none' }}
+            className="w-full max-w-2xl mx-auto rounded-2xl bg-white/85 backdrop-blur-md p-6 md:p-8 text-center shadow-xl border border-white/20 will-change-[transform,opacity]"
+          >
+            <h2 className="font-display text-[26px] sm:text-[34px] font-medium text-[#14171A] leading-[1.15]">
+              {t.finaleTitle}
+            </h2>
+            <p className="mt-2.5 text-[14px] sm:text-[15px] text-[#4A525A] leading-[1.55] max-w-[48ch] mx-auto">
+              {t.finaleSubtitle}
+            </p>
+
+            <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={onBookAppointment}
+                className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-2.5 rounded-full bg-[#0F8B80] hover:bg-[#0c766d] text-white text-[14px] font-medium shadow-[0_8px_22px_rgba(15,139,128,0.28)] transition-colors duration-200 cursor-pointer whitespace-nowrap"
+              >
+                <Calendar className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>{t.ctaBook}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onExploreCatalog}
+                className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-2.5 rounded-full bg-white hover:bg-[#F7F6F2] text-[#14171A] border border-[#E6E4DF] text-[14px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap"
+              >
+                <Glasses className="w-4 h-4 text-[#0F8B80] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>{t.ctaCatalog}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* FIRST-8% SUBTLE BOTTOM SCROLL HINT */}
+        <div
+          ref={scrollHintRef}
+          data-testid="mirror-pov-scroll-hint"
+          className="absolute inset-x-0 bottom-4 sm:bottom-5 z-20 flex justify-center px-4 pointer-events-none will-change-[opacity]"
+        >
+          <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-white/95 drop-shadow-[0_1px_6px_rgba(9,9,11,0.65)]">
+            <span>{t.scrollHint}</span>
+            <ArrowDown
+              className="w-3.5 h-3.5 animate-scroll-cue shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          </span>
+        </div>
+
+        {/* MINIMALIST HAIRLINE PROGRESS HUD */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 z-30 h-[2.5px] bg-white/25"
+        >
+          <div
+            ref={progressFillRef}
+            data-testid="mirror-pov-progress"
+            className={`h-full w-full bg-[#0F8B80] will-change-transform ${
+              isRtl ? 'origin-right' : 'origin-left'
+            }`}
+            style={{ transform: 'scaleX(0)' }}
+          />
         </div>
       </div>
     </section>
