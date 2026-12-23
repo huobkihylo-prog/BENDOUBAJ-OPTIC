@@ -16,7 +16,7 @@ const OPTICIAN_MIRROR_PHOTO =
   '/assets/aistudio/Gemini_Generated_Image_0719c1d3d74678b0__1__ed7b1da0.jpeg';
 const OPTICIAN_PHOTO_ASPECT = 2720 / 1530;
 const OPTICIAN_FOCAL_DESKTOP = { x: 0.5, y: 0.28 } as const;
-const OPTICIAN_FOCAL_MOBILE = { x: 0.68, y: 0.35 } as const;
+const OPTICIAN_FOCAL_MOBILE = { x: 0.66, y: 0.2 } as const;
 const REAL_OPTICAL_FRAME_PNG = '/images/pov-glasses-real.png';
 const POV_VIDEO_URL = '/videos/pov-mirror.mp4';
 
@@ -463,7 +463,7 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
             muted
             playsInline
             preload="auto"
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            className="absolute inset-0 w-full h-full object-cover object-[66%_20%] md:object-center"
           />
         )}
 
@@ -482,7 +482,7 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
               alt={t.photoAlt}
               referrerPolicy="no-referrer"
               onError={() => setPhotoFailed(true)}
-              className="absolute inset-0 w-full h-full object-cover object-[68%_35%] md:object-[center_28%] blur-[15px] scale-[1.06] brightness-[0.97] select-none pointer-events-none"
+              className="absolute inset-0 w-full h-full object-cover object-[66%_20%] md:object-[center_28%] blur-[15px] scale-[1.06] brightness-[0.97] select-none pointer-events-none"
             />
           </div>
         )}
@@ -522,7 +522,7 @@ export const MirrorPovScroll: React.FC<MirrorPovScrollProps> = ({
               alt=""
               aria-hidden="true"
               referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover object-[68%_35%] md:object-[center_28%] select-none pointer-events-none"
+              className="absolute inset-0 w-full h-full object-cover object-[66%_20%] md:object-[center_28%] select-none pointer-events-none"
             />
           </div>
         )}
