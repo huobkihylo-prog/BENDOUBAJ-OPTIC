@@ -310,35 +310,54 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       }
     };
 
-    // One-time mobile Safari/Chrome video frame unlock on first touch/pointer/scroll
-    let videosUnlocked = false;
-    const unlockMobileVideos = () => {
-      if (videosUnlocked) return;
-      videosUnlocked = true;
+    // Reliable mobile iOS/Android video preload & frame unlock across all 4 clips
+    const unlockedVideos = new Set<number>();
+    const detachUnlockListeners = () => {
       window.removeEventListener('touchstart', unlockMobileVideos);
       window.removeEventListener('pointerdown', unlockMobileVideos);
       window.removeEventListener('scroll', unlockMobileVideos);
+    };
 
-      videoRefs.current.forEach((vid) => {
-        if (!vid) return;
+    const unlockMobileVideos = () => {
+      if (unlockedVideos.size >= HERO_VIDEO_SOURCES.length) {
+        detachUnlockListeners();
+        return;
+      }
+
+      videoRefs.current.forEach((vid, idx) => {
+        if (!vid || unlockedVideos.has(idx)) return;
         try {
+          vid.muted = true;
+          vid.playsInline = true;
+          if (vid.readyState === 0) {
+            vid.load();
+          }
           const playPromise = vid.play();
           if (playPromise && typeof playPromise.then === 'function') {
             playPromise
               .then(() => {
                 vid.pause();
+                unlockedVideos.add(idx);
                 syncVideoFrames(currentProgress);
+                if (unlockedVideos.size >= HERO_VIDEO_SOURCES.length) {
+                  detachUnlockListeners();
+                }
               })
               .catch(() => {
-                // Silent fallback if autoplay/source unavailable
+                // Keep listeners attached so the next user gesture retries unlock
               });
           } else {
             vid.pause();
+            unlockedVideos.add(idx);
           }
         } catch {
           // Ignore media decode unlock errors
         }
       });
+
+      if (unlockedVideos.size >= HERO_VIDEO_SOURCES.length) {
+        detachUnlockListeners();
+      }
     };
 
     const handleVideoReady = (e: Event) => {
@@ -387,9 +406,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       vid?.addEventListener('loadeddata', handleVideoReady);
     });
 
-    window.addEventListener('touchstart', unlockMobileVideos, { once: true, passive: true });
-    window.addEventListener('pointerdown', unlockMobileVideos, { once: true, passive: true });
-    window.addEventListener('scroll', unlockMobileVideos, { once: true, passive: true });
+    window.addEventListener('touchstart', unlockMobileVideos, { passive: true });
+    window.addEventListener('pointerdown', unlockMobileVideos, { passive: true });
+    window.addEventListener('scroll', unlockMobileVideos, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     mediaQuery?.addEventListener?.('change', onReducedMotionChange);
@@ -423,12 +442,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       data-testid="fil-de-lumiere-hero"
       data-progress="0.000"
       data-stage="1"
-      className="relative w-full h-[550vh] md:h-[600vh] bg-[#09090B] select-none"
+      className="relative w-full h-[420vh] md:h-[600vh] bg-[#09090B] select-none"
     >
-      {/* Native CSS Sticky Viewport Stage — 100lvh (with 100vh fallback) prevents mobile toolbar white gaps */}
+      {/* Native CSS Sticky Viewport Stage — solid #09090B, 100lvh (100vh fallback) prevents mobile toolbar gaps */}
       <div
         data-testid="hero-sticky-stage"
-        className="sticky top-0 left-0 w-full min-h-[100vh] h-[100lvh] overflow-hidden bg-[#09090B]"
+        className="sticky top-0 left-0 w-full min-h-[100vh] h-[100lvh] overflow-hidden bg-[#09090B] flex flex-col justify-center md:block"
       >
         {/* Subtle Warm Obsidian-Gold Ambient Backdrop while videos decode */}
         <div
@@ -440,190 +459,219 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           }}
         />
 
-        {/* 4 Stacked Full-Bleed Scrubbed Video Layers */}
-        {HERO_VIDEO_SOURCES.map((src, idx) => (
+        {/* Mobile (<768px): centered cinema stack inside visible 100dvh with safe bottom padding; Desktop (md+): full-bleed stage */}
+        <div
+          data-testid="hero-viewport-layout"
+          className="relative w-full h-[100dvh] flex flex-col justify-center pt-[76px] pb-10 max-md:pb-[calc(2.5rem+env(safe-area-inset-bottom))] md:h-full md:block md:pt-0 md:pb-0"
+        >
+          {/* Cinema Video Stage: 16:9 widescreen uncropped (object-contain) on mobile, full-bleed (object-cover) on desktop */}
           <div
-            key={src}
-            ref={(el) => {
-              videoWrapRefs.current[idx] = el;
-            }}
-            data-testid={`hero-video-layer-${idx + 1}`}
-            className="absolute inset-0 w-full h-full will-change-[opacity]"
-            style={{ opacity: idx === 0 ? 1 : 0 }}
+            data-testid="hero-video-stage"
+            className="relative w-full aspect-video shrink-0 overflow-hidden bg-[#09090B] md:absolute md:inset-0 md:h-full md:aspect-auto"
           >
-            <video
-              ref={(el) => {
-                videoRefs.current[idx] = el;
-              }}
-              src={src}
-              muted
-              playsInline
-              preload="auto"
-              autoPlay={false}
-              disablePictureInPicture
+            {/* 4 Stacked Scrubbed Video Layers */}
+            {HERO_VIDEO_SOURCES.map((src, idx) => (
+              <div
+                key={src}
+                ref={(el) => {
+                  videoWrapRefs.current[idx] = el;
+                }}
+                data-testid={`hero-video-layer-${idx + 1}`}
+                className="absolute inset-0 w-full h-full will-change-[opacity]"
+                style={{ opacity: idx === 0 ? 1 : 0 }}
+              >
+                <video
+                  ref={(el) => {
+                    videoRefs.current[idx] = el;
+                  }}
+                  src={src}
+                  muted
+                  playsInline
+                  preload="auto"
+                  autoPlay={false}
+                  disablePictureInPicture
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-contain md:object-cover object-center"
+                />
+              </div>
+            ))}
+
+            {/* Golden Light Transition Effect ("Fil de Lumière") swelling at 0.25, 0.50, 0.75 */}
+            <div
+              ref={goldenBeamRef}
+              data-testid="hero-golden-beam"
               aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover object-center"
+              className="absolute inset-0 w-full h-full pointer-events-none mix-blend-screen will-change-[transform,opacity]"
+              style={{
+                opacity: 0,
+                background:
+                  'radial-gradient(ellipse 68% 54% at 50% 50%, rgba(255, 250, 232, 0.92) 0%, rgba(226, 189, 114, 0.56) 28%, rgba(197, 165, 106, 0.18) 58%, transparent 82%)',
+              }}
+            />
+
+            {/* Mobile-only Soft Top & Bottom Gradient Edge Blend into #09090B */}
+            <div
+              aria-hidden="true"
+              data-testid="hero-mobile-edge-blend"
+              className="md:hidden absolute inset-0 pointer-events-none bg-gradient-to-b from-[#09090B] via-transparent to-[#09090B]"
+            />
+            <div
+              aria-hidden="true"
+              className="md:hidden absolute inset-x-0 top-0 h-7 pointer-events-none bg-gradient-to-b from-[#09090B] to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="md:hidden absolute inset-x-0 bottom-0 h-7 pointer-events-none bg-gradient-to-t from-[#09090B] to-transparent"
+            />
+
+            {/* Desktop-only Readability Gradient + Seamless Blend into Next Section (unchanged on md+) */}
+            <div
+              aria-hidden="true"
+              data-testid="hero-readability-gradient"
+              className="hidden md:block absolute inset-0 pointer-events-none bg-gradient-to-t from-[#09090B]/80 via-transparent to-black/30"
             />
           </div>
-        ))}
 
-        {/* Golden Light Transition Effect ("Fil de Lumière") swelling at 0.25, 0.50, 0.75 */}
-        <div
-          ref={goldenBeamRef}
-          data-testid="hero-golden-beam"
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full pointer-events-none mix-blend-screen will-change-[transform,opacity]"
-          style={{
-            opacity: 0,
-            background:
-              'radial-gradient(ellipse 68% 54% at 50% 50%, rgba(255, 250, 232, 0.92) 0%, rgba(226, 189, 114, 0.56) 28%, rgba(197, 165, 106, 0.18) 58%, transparent 82%)',
-          }}
-        />
-
-        {/* Subtle Dark Bottom & Top Readability Gradient + Seamless Blend into Next Section */}
-        <div
-          aria-hidden="true"
-          data-testid="hero-readability-gradient"
-          className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#09090B]/80 via-transparent to-black/30"
-        />
-
-        {/* Dynamic Visible Viewport Frame (100dvh) — keeps captions & HUD cleanly visible on mobile browsers */}
-        <div
-          data-testid="hero-dynamic-viewport-frame"
-          className="absolute top-0 left-0 w-full h-[100dvh] pointer-events-none"
-        >
-          {/* Synchronized Trilingual Narrative Captions (Stages 1–4) */}
+          {/* Captions, Scroll Hint & Progress Bar: cleanly BELOW video on mobile (<768px), overlaid at bottom on desktop (md+) */}
           <div
-            dir={isRtl ? 'rtl' : 'ltr'}
-            lang={lang}
-            className="absolute inset-x-0 bottom-[74px] sm:bottom-[66px] max-md:pb-[env(safe-area-inset-bottom)] z-20 px-5 sm:px-8 lg:px-14 pointer-events-none"
+            data-testid="hero-dynamic-viewport-frame"
+            className="relative w-full z-20 px-5 pt-6 flex flex-col gap-4 pointer-events-none md:absolute md:top-0 md:left-0 md:w-full md:h-[100dvh] md:p-0 md:block"
           >
-            <div className="relative max-w-[1280px] mx-auto min-h-[156px] sm:min-h-[172px]">
-              {t.stages.map((stage, idx) => {
-                const isFinalStage = idx === 3;
-                return (
-                  <div
-                    key={idx}
-                    ref={(el) => {
-                      captionRefs.current[idx] = el;
-                    }}
-                    data-testid={`hero-stage-caption-${idx + 1}`}
-                    aria-hidden={idx === 0 ? 'false' : 'true'}
-                    style={{
-                      opacity: idx === 0 ? 1 : 0,
-                      visibility: idx === 0 ? 'visible' : 'hidden',
-                      pointerEvents: 'none',
-                    }}
-                    className="absolute inset-x-0 bottom-0 flex flex-col md:flex-row md:items-end md:justify-between gap-4 md:gap-8 will-change-[transform,opacity]"
-                  >
-                    <div className="max-w-[620px]">
-                      {/* Gold Era Label with Delicate Fil de Lumière Hairline */}
-                      <div className="inline-flex items-center gap-3">
-                        <span
-                          aria-hidden="true"
-                          className="w-7 sm:w-9 h-[1px] bg-gradient-to-r from-[#DFC286] to-[#DFC286]/30 shrink-0"
-                        />
-                        <p className="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.24em] text-[#DFC286] [text-shadow:0_1px_12px_rgba(0,0,0,0.6)]">
-                          {stage.era}
+            {/* Synchronized Trilingual Narrative Captions (Stages 1–4) */}
+            <div
+              dir={isRtl ? 'rtl' : 'ltr'}
+              lang={lang}
+              className="relative w-full md:absolute md:inset-x-0 md:bottom-[66px] z-20 md:px-8 lg:px-14 pointer-events-none"
+            >
+              <div className="relative max-w-[1280px] mx-auto min-h-[214px] md:min-h-[172px]">
+                {t.stages.map((stage, idx) => {
+                  const isFinalStage = idx === 3;
+                  return (
+                    <div
+                      key={idx}
+                      ref={(el) => {
+                        captionRefs.current[idx] = el;
+                      }}
+                      data-testid={`hero-stage-caption-${idx + 1}`}
+                      aria-hidden={idx === 0 ? 'false' : 'true'}
+                      style={{
+                        opacity: idx === 0 ? 1 : 0,
+                        visibility: idx === 0 ? 'visible' : 'hidden',
+                        pointerEvents: 'none',
+                      }}
+                      className="absolute inset-x-0 top-0 md:top-auto md:bottom-0 flex flex-col md:flex-row md:items-end md:justify-between gap-4 md:gap-8 will-change-[transform,opacity]"
+                    >
+                      <div className="max-w-[620px]">
+                        {/* Gold Era Label with Delicate Fil de Lumière Hairline */}
+                        <div className="inline-flex items-center gap-3">
+                          <span
+                            aria-hidden="true"
+                            className="w-7 sm:w-9 h-[1px] bg-gradient-to-r from-[#DFC286] to-[#DFC286]/30 shrink-0"
+                          />
+                          <p className="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.24em] text-[#DFC286] [text-shadow:0_1px_12px_rgba(0,0,0,0.6)]">
+                            {stage.era}
+                          </p>
+                        </div>
+
+                        {/* Luxury Editorial Serif Title (Strictly one h1 on the page in Stage 1, styled identically across stages) */}
+                        {idx === 0 ? (
+                          <h1 className="mt-2 sm:mt-2.5 font-display text-[2.15rem] sm:text-[3.1rem] md:text-[3.75rem] font-normal text-white leading-[1.06] tracking-[0.02em] [text-shadow:0_2px_24px_rgba(0,0,0,0.62)]">
+                            {stage.title}
+                          </h1>
+                        ) : (
+                          <h2
+                            className={`mt-2 sm:mt-2.5 font-display text-[2.15rem] sm:text-[3.1rem] md:text-[3.75rem] font-normal text-white leading-[1.06] ${
+                              isFinalStage ? 'tracking-[0.06em]' : 'tracking-[0.02em]'
+                            } [text-shadow:0_2px_24px_rgba(0,0,0,0.62)]`}
+                          >
+                            {stage.title}
+                          </h2>
+                        )}
+
+                        {/* Short Editorial Subtitle */}
+                        <p className="mt-2 sm:mt-2.5 text-[14px] sm:text-[16px] md:text-[17.5px] text-white/85 font-light leading-[1.5] max-w-[44ch] [text-shadow:0_1px_14px_rgba(0,0,0,0.6)]">
+                          {stage.subtitle}
                         </p>
                       </div>
 
-                      {/* Luxury Editorial Serif Title (Strictly one h1 on the page in Stage 1, styled identically across stages) */}
-                      {idx === 0 ? (
-                        <h1 className="mt-2 sm:mt-2.5 font-display text-[2.15rem] sm:text-[3.1rem] md:text-[3.75rem] font-normal text-white leading-[1.06] tracking-[0.02em] [text-shadow:0_2px_24px_rgba(0,0,0,0.62)]">
-                          {stage.title}
-                        </h1>
-                      ) : (
-                        <h2
-                          className={`mt-2 sm:mt-2.5 font-display text-[2.15rem] sm:text-[3.1rem] md:text-[3.75rem] font-normal text-white leading-[1.06] ${
-                            isFinalStage ? 'tracking-[0.06em]' : 'tracking-[0.02em]'
-                          } [text-shadow:0_2px_24px_rgba(0,0,0,0.62)]`}
-                        >
-                          {stage.title}
-                        </h2>
+                      {/* Stage 4 Boutique Entry CTAs */}
+                      {isFinalStage && (
+                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 md:pb-1">
+                          <button
+                            type="button"
+                            onClick={onBookAppointment}
+                            className="pointer-events-auto min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white text-[13px] sm:text-[14px] font-medium shadow-[0_10px_28px_rgba(15,139,128,0.38)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            <span>{t.ctaAppointment}</span>
+                            <ArrowRight
+                              className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`}
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={onExploreCatalog}
+                            className="pointer-events-auto min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center px-5 sm:px-6 py-2.5 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-md border border-white/35 text-white text-[13px] sm:text-[14px] font-medium transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            {t.ctaCatalog}
+                          </button>
+                        </div>
                       )}
-
-                      {/* Short Editorial Subtitle */}
-                      <p className="mt-2 sm:mt-2.5 text-[14px] sm:text-[16px] md:text-[17.5px] text-white/85 font-light leading-[1.5] max-w-[44ch] [text-shadow:0_1px_14px_rgba(0,0,0,0.6)]">
-                        {stage.subtitle}
-                      </p>
                     </div>
-
-                    {/* Stage 4 Boutique Entry CTAs */}
-                    {isFinalStage && (
-                      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 md:pb-1">
-                        <button
-                          type="button"
-                          onClick={onBookAppointment}
-                          className="pointer-events-auto min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white text-[13px] sm:text-[14px] font-medium shadow-[0_10px_28px_rgba(15,139,128,0.38)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          <span>{t.ctaAppointment}</span>
-                          <ArrowRight
-                            className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`}
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={onExploreCatalog}
-                          className="pointer-events-auto min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center px-5 sm:px-6 py-2.5 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-md border border-white/35 text-white text-[13px] sm:text-[14px] font-medium transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          {t.ctaCatalog}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          {/* Subtle Animated Opening Scroll Hint (strictly first 5% of scroll) */}
-          <div
-            ref={scrollHintRef}
-            data-testid="hero-scroll-hint"
-            className={`absolute bottom-[36px] sm:bottom-[72px] max-md:pb-[env(safe-area-inset-bottom)] z-20 pointer-events-none will-change-[opacity] ${
-              isRtl ? 'right-5 sm:right-auto sm:left-8 lg:left-14' : 'left-5 sm:left-auto sm:right-8 lg:right-14'
-            }`}
-          >
-            <div className="inline-flex items-center gap-2 text-[#DFC286]/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
-              <span className="text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.22em]">
-                {t.scrollHint}
-              </span>
-              <ChevronDown
-                className="w-3.5 h-3.5 animate-scroll-cue motion-reduce:animate-none"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+            {/* Subtle Animated Opening Scroll Hint (strictly first 5% of scroll) */}
+            <div
+              ref={scrollHintRef}
+              data-testid="hero-scroll-hint"
+              className={`relative z-20 pointer-events-none will-change-[opacity] md:absolute md:bottom-[72px] ${
+                isRtl
+                  ? 'self-end md:self-auto md:left-8 lg:left-14'
+                  : 'self-start md:self-auto md:right-8 lg:right-14'
+              }`}
+            >
+              <div className="inline-flex items-center gap-2 text-[#DFC286]/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
+                <span className="text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.22em]">
+                  {t.scrollHint}
+                </span>
+                <ChevronDown
+                  className="w-3.5 h-3.5 animate-scroll-cue motion-reduce:animate-none"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </div>
             </div>
-          </div>
 
-          {/* Subtle 4-Part Bottom Scroll Progress Indicator ("Fil de Lumière") */}
-          <div
-            aria-hidden="true"
-            data-testid="hero-progress-bar"
-            dir={isRtl ? 'rtl' : 'ltr'}
-            className="absolute inset-x-0 bottom-5 sm:bottom-6 max-md:pb-[env(safe-area-inset-bottom)] z-20 px-5 sm:px-8 lg:px-14 pointer-events-none"
-          >
-            <div className="max-w-[1280px] mx-auto grid grid-cols-4 gap-2 sm:gap-3">
-              {[0, 1, 2, 3].map((idx) => (
-                <div
-                  key={idx}
-                  className="h-[2px] w-full rounded-full bg-white/20 overflow-hidden"
-                >
+            {/* Subtle 4-Part Bottom Scroll Progress Indicator ("Fil de Lumière") */}
+            <div
+              aria-hidden="true"
+              data-testid="hero-progress-bar"
+              dir={isRtl ? 'rtl' : 'ltr'}
+              className="relative w-full z-20 pointer-events-none md:absolute md:inset-x-0 md:bottom-6 md:px-8 lg:px-14"
+            >
+              <div className="max-w-[1280px] mx-auto grid grid-cols-4 gap-2 sm:gap-3">
+                {[0, 1, 2, 3].map((idx) => (
                   <div
-                    ref={(el) => {
-                      segmentFillRefs.current[idx] = el;
-                    }}
-                    className={`h-full w-full bg-gradient-to-r from-[#C5A56A] via-[#F2DCA4] to-[#DFC286] will-change-transform ${
-                      isRtl ? 'origin-right' : 'origin-left'
-                    }`}
-                    style={{ transform: 'scaleX(0)' }}
-                  />
-                </div>
-              ))}
+                    key={idx}
+                    className="h-[2px] w-full rounded-full bg-white/20 overflow-hidden"
+                  >
+                    <div
+                      ref={(el) => {
+                        segmentFillRefs.current[idx] = el;
+                      }}
+                      className={`h-full w-full bg-gradient-to-r from-[#C5A56A] via-[#F2DCA4] to-[#DFC286] will-change-transform ${
+                        isRtl ? 'origin-right' : 'origin-left'
+                      }`}
+                      style={{ transform: 'scaleX(0)' }}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

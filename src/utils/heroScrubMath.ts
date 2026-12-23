@@ -97,7 +97,8 @@ export function computeStageVideoTime(
   const leadIn = stageIndex === 0 ? 0 : 0.018;
   const leadOut = stageIndex === 3 ? 0 : 0.018;
   const windowStart = Math.max(0, baseStart - leadIn);
-  const windowEnd = Math.min(1, baseEnd + leadOut);
+  const windowEnd =
+    stageIndex === 3 ? 0.94 : Math.min(1, baseEnd + leadOut);
   const span = windowEnd - windowStart;
   if (span <= 0) return 0;
 

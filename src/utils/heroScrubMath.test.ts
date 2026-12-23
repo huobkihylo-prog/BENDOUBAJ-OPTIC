@@ -40,6 +40,7 @@ test('Stage video timestamps scrub smoothly across all 4 segments and guard inva
   assert.ok(computeStageVideoTime(2, 0.625, dur) > 2.5);
 
   assert.equal(computeStageVideoTime(3, 0.6, dur), 0);
+  assert.ok(Math.abs(computeStageVideoTime(3, 0.94, dur) - (dur - 0.04)) < 0.01);
   assert.ok(Math.abs(computeStageVideoTime(3, 1.0, dur) - (dur - 0.04)) < 0.01);
 
   assert.equal(computeStageVideoTime(0, 0.5, Number.NaN), 0);
