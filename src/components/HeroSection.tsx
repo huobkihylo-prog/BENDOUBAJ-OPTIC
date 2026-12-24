@@ -36,11 +36,33 @@ interface HeroNarrativeCopy {
   ariaLabel: string;
 }
 
-const HERO_VIDEO_SOURCES = [
-  '/hero-1.mp4',
-  '/hero-2.mp4',
-  '/hero-3.mp4',
-  '/hero-4.mp4',
+interface HeroVideoConfig {
+  src: string;
+  objectPositionClass: string;
+}
+
+const HERO_VIDEO_LAYERS: readonly [
+  HeroVideoConfig,
+  HeroVideoConfig,
+  HeroVideoConfig,
+  HeroVideoConfig,
+] = [
+  {
+    src: '/hero-1.mp4',
+    objectPositionClass: 'object-[50%_28%] md:object-[50%_32%] lg:object-center',
+  },
+  {
+    src: '/hero-2.mp4',
+    objectPositionClass: 'object-[50%_28%] md:object-[50%_32%] lg:object-center',
+  },
+  {
+    src: '/hero-3.mp4',
+    objectPositionClass: 'object-[50%_28%] md:object-[50%_32%] lg:object-center',
+  },
+  {
+    src: '/hero-4.mp4',
+    objectPositionClass: 'object-[84%_18%] md:object-[80%_20%] lg:object-center',
+  },
 ] as const;
 
 const HERO_NARRATIVE: Record<Language, HeroNarrativeCopy> = {
@@ -319,7 +341,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     };
 
     const unlockMobileVideos = () => {
-      if (unlockedVideos.size >= HERO_VIDEO_SOURCES.length) {
+      if (unlockedVideos.size >= HERO_VIDEO_LAYERS.length) {
         detachUnlockListeners();
         return;
       }
@@ -339,7 +361,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 vid.pause();
                 unlockedVideos.add(idx);
                 syncVideoFrames(currentProgress);
-                if (unlockedVideos.size >= HERO_VIDEO_SOURCES.length) {
+                if (unlockedVideos.size >= HERO_VIDEO_LAYERS.length) {
                   detachUnlockListeners();
                 }
               })
@@ -355,7 +377,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         }
       });
 
-      if (unlockedVideos.size >= HERO_VIDEO_SOURCES.length) {
+      if (unlockedVideos.size >= HERO_VIDEO_LAYERS.length) {
         detachUnlockListeners();
       }
     };
@@ -442,14 +464,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       data-testid="fil-de-lumiere-hero"
       data-progress="0.000"
       data-stage="1"
-      className="relative w-full h-[420vh] md:h-[600vh] bg-[#09090B] select-none"
+      className="relative w-full h-[460vh] md:h-[520vh] lg:h-[600vh] bg-[#09090B] select-none"
     >
-      {/* Native CSS Sticky Viewport Stage — solid #09090B, 100lvh (100vh fallback) prevents mobile toolbar gaps */}
+      {/* Unified Native CSS Sticky Full-Screen Stage — 100lvh (100vh fallback) across Mobile, Tablet & Desktop */}
       <div
         data-testid="hero-sticky-stage"
-        className="sticky top-0 left-0 w-full min-h-[100vh] h-[100lvh] overflow-hidden bg-[#09090B] flex flex-col justify-center md:block"
+        className="sticky top-0 left-0 w-full min-h-[100vh] h-[100lvh] overflow-hidden bg-[#09090B]"
       >
-        {/* Subtle Warm Obsidian-Gold Ambient Backdrop while videos decode */}
+        {/* Subtle Warm Obsidian-Gold Ambient Backdrop while videos initialize */}
         <div
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none"
@@ -459,257 +481,195 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           }}
         />
 
-        {/* Mobile (<768px): upper-half 16:9 cinema frame for Stages 1-3 + full-bleed Stage 4 (/hero-4.mp4) centered on Zayneb; Desktop (md+): full-bleed 4-video stage unchanged */}
-        <div
-          data-testid="hero-viewport-layout"
-          className="relative w-full h-[100dvh] md:h-full"
-        >
-          {/* Stages 1–3 Cinema Video Stage: uncropped 16:9 (object-contain) in upper half on mobile, full-bleed (object-cover) on desktop */}
+        {/* ALL 4 Stacked Full-Screen Scrubbed Video Layers — identical geometry, 100% native brightness & sharpness */}
+        {HERO_VIDEO_LAYERS.map((videoConfig, idx) => (
           <div
-            data-testid="hero-video-stage"
-            className="relative w-full pt-[92px] sm:pt-[104px] md:pt-0 md:absolute md:inset-0 md:h-full"
-          >
-            <div className="relative w-full aspect-video overflow-hidden bg-[#09090B] md:static md:w-full md:h-full md:aspect-auto">
-              {HERO_VIDEO_SOURCES.slice(0, 3).map((src, idx) => (
-                <div
-                  key={src}
-                  ref={(el) => {
-                    videoWrapRefs.current[idx] = el;
-                  }}
-                  data-testid={`hero-video-layer-${idx + 1}`}
-                  className="absolute inset-0 w-full h-full will-change-[opacity]"
-                  style={{ opacity: idx === 0 ? 1 : 0 }}
-                >
-                  <video
-                    ref={(el) => {
-                      videoRefs.current[idx] = el;
-                    }}
-                    src={src}
-                    muted
-                    playsInline
-                    preload="auto"
-                    autoPlay={false}
-                    disablePictureInPicture
-                    aria-hidden="true"
-                    className="absolute inset-0 w-full h-full object-contain md:object-cover object-center"
-                  />
-                </div>
-              ))}
-
-              {/* Mobile-only Soft Top & Bottom Gradient Edge Blend for 16:9 Stages 1–3 into #09090B */}
-              <div
-                aria-hidden="true"
-                data-testid="hero-mobile-edge-blend"
-                className="md:hidden absolute inset-0 pointer-events-none bg-gradient-to-b from-[#09090B] via-transparent to-[#09090B]"
-              />
-              <div
-                aria-hidden="true"
-                className="md:hidden absolute inset-x-0 top-0 h-7 pointer-events-none bg-gradient-to-b from-[#09090B] to-transparent"
-              />
-              <div
-                aria-hidden="true"
-                className="md:hidden absolute inset-x-0 bottom-0 h-7 pointer-events-none bg-gradient-to-t from-[#09090B] to-transparent"
-              />
-            </div>
-          </div>
-
-          {/* Stage 4 (/hero-4.mp4 — AUJOURD'HUI / BENDOUBAJ OPTIC): Full-bleed with mobile focal point centering Zayneb (~75.5% X in source frame), md:object-center on desktop */}
-          <div
+            key={videoConfig.src}
             ref={(el) => {
-              videoWrapRefs.current[3] = el;
+              videoWrapRefs.current[idx] = el;
             }}
-            data-testid="hero-video-layer-4"
+            data-testid={`hero-video-layer-${idx + 1}`}
             className="absolute inset-0 w-full h-full will-change-[opacity]"
-            style={{ opacity: 0 }}
+            style={{ opacity: idx === 0 ? 1 : 0 }}
           >
             <video
               ref={(el) => {
-                videoRefs.current[3] = el;
+                videoRefs.current[idx] = el;
               }}
-              src={HERO_VIDEO_SOURCES[3]}
+              src={videoConfig.src}
               muted
               playsInline
               preload="auto"
               autoPlay={false}
               disablePictureInPicture
               aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover object-[84%_20%] md:object-center"
+              className={`absolute inset-0 w-full h-full object-cover will-change-[opacity] ${videoConfig.objectPositionClass}`}
             />
           </div>
+        ))}
 
-          {/* Golden Light Transition Effect ("Fil de Lumière") swelling at 0.25, 0.50, 0.75 */}
-          <div
-            ref={goldenBeamRef}
-            data-testid="hero-golden-beam"
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full pointer-events-none mix-blend-screen will-change-[transform,opacity]"
-            style={{
-              opacity: 0,
-              background:
-                'radial-gradient(ellipse 68% 54% at 50% 50%, rgba(255, 250, 232, 0.92) 0%, rgba(226, 189, 114, 0.56) 28%, rgba(197, 165, 106, 0.18) 58%, transparent 82%)',
-            }}
-          />
+        {/* Golden Light Transition Effect ("Fil de Lumière") swelling at 0.25, 0.50, 0.75 */}
+        <div
+          ref={goldenBeamRef}
+          data-testid="hero-golden-beam"
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full pointer-events-none mix-blend-screen will-change-[transform,opacity]"
+          style={{
+            opacity: 0,
+            background:
+              'radial-gradient(ellipse 68% 54% at 50% 50%, rgba(255, 250, 232, 0.92) 0%, rgba(226, 189, 114, 0.56) 28%, rgba(197, 165, 106, 0.18) 58%, transparent 82%)',
+          }}
+        />
 
-          {/* Mobile-only Subtle Top Navbar Scrim (keeps white navbar legible over bright boutique shelves without touching Zayneb's face) */}
-          <div
-            aria-hidden="true"
-            className="md:hidden absolute inset-x-0 top-0 h-24 pointer-events-none bg-gradient-to-b from-black/50 via-black/20 to-transparent"
-          />
+        {/* Localized Top Navbar Legibility Strip Only (never dims center subject area) */}
+        <div
+          aria-hidden="true"
+          data-testid="hero-top-gradient"
+          className="absolute top-0 inset-x-0 h-24 md:h-28 pointer-events-none bg-gradient-to-b from-black/45 to-transparent"
+        />
 
-          {/* Mobile-only Bottom Dark Readability Gradient — keeps Zayneb's face bright in upper half while text stays crisp below */}
-          <div
-            aria-hidden="true"
-            data-testid="hero-mobile-bottom-gradient"
-            className="md:hidden absolute inset-x-0 bottom-0 h-[56%] pointer-events-none bg-gradient-to-t from-black/80 via-black/35 to-transparent"
-          />
+        {/* Localized Bottom Text Readability Fade Only (never touches faces in upper 60%) */}
+        <div
+          aria-hidden="true"
+          data-testid="hero-bottom-gradient"
+          className="absolute bottom-0 inset-x-0 h-[44%] md:h-[38%] pointer-events-none bg-gradient-to-t from-[#09090B]/90 via-[#09090B]/45 to-transparent"
+        />
 
-          {/* Desktop-only Readability Gradient + Seamless Blend into Next Section (unchanged on md+) */}
-          <div
-            aria-hidden="true"
-            data-testid="hero-readability-gradient"
-            className="hidden md:block absolute inset-0 pointer-events-none bg-gradient-to-t from-[#09090B]/80 via-transparent to-black/30"
-          />
-
-          {/* Captions, Scroll Hint & Progress Bar: aligned cleanly toward lower half on mobile (justify-end pb-20) so Zayneb's face stays unobstructed; desktop md+ unchanged */}
-          <div
-            data-testid="hero-dynamic-viewport-frame"
-            className="absolute inset-0 w-full h-[100dvh] z-20 px-5 flex flex-col justify-end pb-20 max-md:pb-[calc(5rem+env(safe-area-inset-bottom))] pointer-events-none md:justify-center md:p-0 md:block"
-          >
-            {/* Synchronized Trilingual Narrative Captions (Stages 1–4) */}
-            <div
-              dir={isRtl ? 'rtl' : 'ltr'}
-              lang={lang}
-              className="relative w-full md:absolute md:inset-x-0 md:bottom-[66px] z-20 md:px-8 lg:px-14 pointer-events-none"
-            >
-              <div className="relative max-w-[1280px] mx-auto min-h-[214px] md:min-h-[172px]">
-                {t.stages.map((stage, idx) => {
-                  const isFinalStage = idx === 3;
-                  return (
-                    <div
-                      key={idx}
-                      ref={(el) => {
-                        captionRefs.current[idx] = el;
-                      }}
-                      data-testid={`hero-stage-caption-${idx + 1}`}
-                      aria-hidden={idx === 0 ? 'false' : 'true'}
-                      style={{
-                        opacity: idx === 0 ? 1 : 0,
-                        visibility: idx === 0 ? 'visible' : 'hidden',
-                        pointerEvents: 'none',
-                      }}
-                      className="absolute inset-x-0 bottom-0 flex flex-col md:flex-row md:items-end md:justify-between gap-4 md:gap-8 will-change-[transform,opacity]"
-                    >
-                      <div className="max-w-[620px]">
-                        {/* Gold Era Label with Delicate Fil de Lumière Hairline */}
-                        <div className="inline-flex items-center gap-3">
-                          <span
-                            aria-hidden="true"
-                            className="w-7 sm:w-9 h-[1px] bg-gradient-to-r from-[#DFC286] to-[#DFC286]/30 shrink-0"
-                          />
-                          <p className="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.24em] text-[#DFC286] [text-shadow:0_1px_12px_rgba(0,0,0,0.6)]">
-                            {stage.era}
-                          </p>
-                        </div>
-
-                        {/* Luxury Editorial Serif Title (Strictly one h1 on the page in Stage 1, styled identically across stages) */}
-                        {idx === 0 ? (
-                          <h1 className="mt-2 sm:mt-2.5 font-display text-[2.15rem] sm:text-[3.1rem] md:text-[3.75rem] font-normal text-white leading-[1.06] tracking-[0.02em] [text-shadow:0_2px_24px_rgba(0,0,0,0.62)]">
-                            {stage.title}
-                          </h1>
-                        ) : (
-                          <h2
-                            className={`mt-2 sm:mt-2.5 font-display text-[2.15rem] sm:text-[3.1rem] md:text-[3.75rem] font-normal text-white leading-[1.06] ${
-                              isFinalStage ? 'tracking-[0.06em]' : 'tracking-[0.02em]'
-                            } [text-shadow:0_2px_24px_rgba(0,0,0,0.62)]`}
-                          >
-                            {stage.title}
-                          </h2>
-                        )}
-
-                        {/* Short Editorial Subtitle */}
-                        <p className="mt-2 sm:mt-2.5 text-[14px] sm:text-[16px] md:text-[17.5px] text-white/85 font-light leading-[1.5] max-w-[44ch] [text-shadow:0_1px_14px_rgba(0,0,0,0.6)]">
-                          {stage.subtitle}
+        {/* Lower-Anchored Overlay Frame (100dvh) — keeps upper 60% unobstructed across Mobile, Tablet, Desktop & Short Landscape */}
+        <div
+          data-testid="hero-dynamic-viewport-frame"
+          className="absolute inset-0 w-full h-[100dvh] z-20 flex flex-col justify-end px-5 pb-10 max-md:pb-[calc(2.5rem+env(safe-area-inset-bottom))] md:px-10 md:pb-14 lg:px-14 lg:pb-[66px] [@media(max-height:550px)]:pb-7 pointer-events-none"
+        >
+          {/* Synchronized Trilingual Narrative Captions (Stages 1–4) */}
+          <div dir={isRtl ? 'rtl' : 'ltr'} lang={lang} className="relative w-full pointer-events-none">
+            <div className="relative max-w-[1280px] mx-auto min-h-[188px] sm:min-h-[196px] md:min-h-[172px] [@media(max-height:550px)]:min-h-[126px]">
+              {t.stages.map((stage, idx) => {
+                const isFinalStage = idx === 3;
+                return (
+                  <div
+                    key={idx}
+                    ref={(el) => {
+                      captionRefs.current[idx] = el;
+                    }}
+                    data-testid={`hero-stage-caption-${idx + 1}`}
+                    aria-hidden={idx === 0 ? 'false' : 'true'}
+                    style={{
+                      opacity: idx === 0 ? 1 : 0,
+                      visibility: idx === 0 ? 'visible' : 'hidden',
+                      pointerEvents: 'none',
+                    }}
+                    className="absolute inset-x-0 bottom-0 flex flex-col md:flex-row md:items-end md:justify-between gap-3 md:gap-8 [@media(max-height:550px)]:flex-row [@media(max-height:550px)]:items-end [@media(max-height:550px)]:justify-between [@media(max-height:550px)]:gap-4 will-change-[transform,opacity]"
+                  >
+                    <div className="max-w-[620px]">
+                      {/* Gold Era Label with Delicate Fil de Lumière Hairline */}
+                      <div className="inline-flex items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="w-7 sm:w-9 h-[1px] bg-gradient-to-r from-[#DFC286] to-[#DFC286]/30 shrink-0"
+                        />
+                        <p className="text-[10.5px] sm:text-[11px] md:text-[12px] [@media(max-height:550px)]:text-[10px] font-semibold uppercase tracking-[0.24em] text-[#DFC286] [text-shadow:0_1px_12px_rgba(0,0,0,0.6)]">
+                          {stage.era}
                         </p>
                       </div>
 
-                      {/* Stage 4 Boutique Entry CTAs */}
-                      {isFinalStage && (
-                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 md:pb-1">
-                          <button
-                            type="button"
-                            onClick={onBookAppointment}
-                            className="pointer-events-auto min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white text-[13px] sm:text-[14px] font-medium shadow-[0_10px_28px_rgba(15,139,128,0.38)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
-                          >
-                            <span>{t.ctaAppointment}</span>
-                            <ArrowRight
-                              className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`}
-                              strokeWidth={1.75}
-                              aria-hidden="true"
-                            />
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={onExploreCatalog}
-                            className="pointer-events-auto min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center px-5 sm:px-6 py-2.5 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-md border border-white/35 text-white text-[13px] sm:text-[14px] font-medium transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
-                          >
-                            {t.ctaCatalog}
-                          </button>
-                        </div>
+                      {/* Luxury Editorial Serif Title (Strictly one h1 on the page in Stage 1, styled identically across stages) */}
+                      {idx === 0 ? (
+                        <h1 className="mt-1.5 sm:mt-2 lg:mt-2.5 [@media(max-height:550px)]:mt-1 font-display text-[2rem] sm:text-[2.5rem] md:text-[3.1rem] lg:text-[3.75rem] [@media(max-height:550px)]:text-[1.75rem] font-normal text-white leading-[1.06] tracking-[0.02em] [text-shadow:0_2px_24px_rgba(0,0,0,0.62)]">
+                          {stage.title}
+                        </h1>
+                      ) : (
+                        <h2
+                          className={`mt-1.5 sm:mt-2 lg:mt-2.5 [@media(max-height:550px)]:mt-1 font-display text-[2rem] sm:text-[2.5rem] md:text-[3.1rem] lg:text-[3.75rem] [@media(max-height:550px)]:text-[1.75rem] font-normal text-white leading-[1.06] ${
+                            isFinalStage ? 'tracking-[0.06em]' : 'tracking-[0.02em]'
+                          } [text-shadow:0_2px_24px_rgba(0,0,0,0.62)]`}
+                        >
+                          {stage.title}
+                        </h2>
                       )}
+
+                      {/* Short Editorial Subtitle */}
+                      <p className="mt-1.5 sm:mt-2 lg:mt-2.5 [@media(max-height:550px)]:mt-1 text-[13.5px] sm:text-[15px] md:text-[16px] lg:text-[17.5px] [@media(max-height:550px)]:text-[13px] text-white/85 font-light leading-[1.48] max-w-[44ch] [text-shadow:0_1px_14px_rgba(0,0,0,0.6)]">
+                        {stage.subtitle}
+                      </p>
                     </div>
-                  );
-                })}
-              </div>
-            </div>
 
-            {/* Subtle Animated Opening Scroll Hint (strictly first 5% of scroll) */}
-            <div
-              ref={scrollHintRef}
-              data-testid="hero-scroll-hint"
-              className={`absolute bottom-11 max-md:pb-[env(safe-area-inset-bottom)] z-20 pointer-events-none will-change-[opacity] md:bottom-[72px] ${
-                isRtl
-                  ? 'right-5 md:right-auto md:left-8 lg:left-14'
-                  : 'left-5 md:left-auto md:right-8 lg:right-14'
-              }`}
-            >
-              <div className="inline-flex items-center gap-2 text-[#DFC286]/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
-                <span className="text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.22em]">
-                  {t.scrollHint}
-                </span>
-                <ChevronDown
-                  className="w-3.5 h-3.5 animate-scroll-cue motion-reduce:animate-none"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </div>
-            </div>
+                    {/* Stage 4 Boutique Entry CTAs */}
+                    {isFinalStage && (
+                      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 md:pb-1 [@media(max-height:550px)]:pt-0 [@media(max-height:550px)]:pb-0">
+                        <button
+                          type="button"
+                          onClick={onBookAppointment}
+                          className="pointer-events-auto min-h-[42px] sm:min-h-[44px] lg:min-h-[48px] [@media(max-height:550px)]:min-h-[38px] inline-flex items-center justify-center gap-2 px-5 sm:px-6 [@media(max-height:550px)]:px-4 py-2 sm:py-2.5 rounded-full bg-[#0F8B80] hover:bg-[#0B6E65] text-white text-[13px] sm:text-[14px] [@media(max-height:550px)]:text-[12.5px] font-medium shadow-[0_10px_28px_rgba(15,139,128,0.38)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          <span>{t.ctaAppointment}</span>
+                          <ArrowRight
+                            className={`w-4 h-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                        </button>
 
-            {/* Subtle 4-Part Bottom Scroll Progress Indicator ("Fil de Lumière") */}
-            <div
-              aria-hidden="true"
-              data-testid="hero-progress-bar"
-              dir={isRtl ? 'rtl' : 'ltr'}
-              className="absolute inset-x-0 bottom-6 max-md:pb-[env(safe-area-inset-bottom)] z-20 px-5 md:px-8 lg:px-14 pointer-events-none"
-            >
-              <div className="max-w-[1280px] mx-auto grid grid-cols-4 gap-2 sm:gap-3">
-                {[0, 1, 2, 3].map((idx) => (
-                  <div
-                    key={idx}
-                    className="h-[2px] w-full rounded-full bg-white/20 overflow-hidden"
-                  >
-                    <div
-                      ref={(el) => {
-                        segmentFillRefs.current[idx] = el;
-                      }}
-                      className={`h-full w-full bg-gradient-to-r from-[#C5A56A] via-[#F2DCA4] to-[#DFC286] will-change-transform ${
-                        isRtl ? 'origin-right' : 'origin-left'
-                      }`}
-                      style={{ transform: 'scaleX(0)' }}
-                    />
+                        <button
+                          type="button"
+                          onClick={onExploreCatalog}
+                          className="pointer-events-auto min-h-[42px] sm:min-h-[44px] lg:min-h-[48px] [@media(max-height:550px)]:min-h-[38px] inline-flex items-center justify-center px-5 sm:px-6 [@media(max-height:550px)]:px-4 py-2 sm:py-2.5 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-md border border-white/35 text-white text-[13px] sm:text-[14px] [@media(max-height:550px)]:text-[12.5px] font-medium transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          {t.ctaCatalog}
+                        </button>
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Subtle Animated Opening Scroll Hint (strictly first 5% of scroll) */}
+          <div
+            ref={scrollHintRef}
+            data-testid="hero-scroll-hint"
+            className={`mt-2.5 md:mt-0 md:absolute md:bottom-[76px] lg:bottom-[72px] [@media(max-height:550px)]:hidden z-20 pointer-events-none will-change-[opacity] ${
+              isRtl
+                ? 'self-end md:self-auto md:left-10 lg:left-14'
+                : 'self-start md:self-auto md:right-10 lg:right-14'
+            }`}
+          >
+            <div className="inline-flex items-center gap-2 text-[#DFC286]/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
+              <span className="text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.22em]">
+                {t.scrollHint}
+              </span>
+              <ChevronDown
+                className="w-3.5 h-3.5 animate-scroll-cue motion-reduce:animate-none"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+
+          {/* Subtle 4-Part Bottom Scroll Progress Indicator ("Fil de Lumière") */}
+          <div
+            aria-hidden="true"
+            data-testid="hero-progress-bar"
+            dir={isRtl ? 'rtl' : 'ltr'}
+            className="mt-3.5 md:mt-5 lg:mt-0 lg:absolute lg:inset-x-0 lg:bottom-6 lg:px-14 [@media(max-height:550px)]:mt-2.5 z-20 w-full pointer-events-none"
+          >
+            <div className="max-w-[1280px] mx-auto grid grid-cols-4 gap-2 sm:gap-3">
+              {[0, 1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="h-[2px] w-full rounded-full bg-white/20 overflow-hidden"
+                >
+                  <div
+                    ref={(el) => {
+                      segmentFillRefs.current[idx] = el;
+                    }}
+                    className={`h-full w-full bg-gradient-to-r from-[#C5A56A] via-[#F2DCA4] to-[#DFC286] will-change-transform ${
+                      isRtl ? 'origin-right' : 'origin-left'
+                    }`}
+                    style={{ transform: 'scaleX(0)' }}
+                  />
+                </div>
+              ))}
             </div>
           </div>
         </div>
