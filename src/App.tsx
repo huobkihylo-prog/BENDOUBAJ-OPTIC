@@ -10,6 +10,7 @@ import type {
 } from './types/store';
 import { PRODUCTS } from './data/products';
 import { calculateCartTotals } from './utils/storeLogic';
+import { buildTryOnBookingNote } from './utils/tryOnLogic';
 import { applyDocumentSeoMeta } from './utils/seo';
 import { LanguageSplash } from './components/LanguageSplash';
 import { Header } from './components/Header';
@@ -18,6 +19,7 @@ import { CatalogSection } from './components/CatalogSection';
 import { MirrorPovScroll } from './components/MirrorPovScroll';
 import { KidsVisionSection } from './components/KidsVisionSection';
 import { LensConfiguratorModal } from './components/LensConfiguratorModal';
+import { VirtualTryOnModal } from './components/VirtualTryOnModal';
 import { CartDrawer } from './components/CartDrawer';
 import { EditorialBannerSection } from './components/EditorialBannerSection';
 import { EyeHealthNewsSection } from './components/EyeHealthNewsSection';
@@ -83,11 +85,18 @@ export default function App() {
     color: ColorOption;
   } | null>(null);
 
+  const [tryOnSession, setTryOnSession] = useState<{
+    open: boolean;
+    product?: Product;
+    color?: ColorOption;
+  }>({ open: false });
+
   const [cartOpen, setCartOpen] = useState(false);
   const [heroExited, setHeroExited] = useState(false);
 
   const [requestedBookingReason, setRequestedBookingReason] = useState<{
     reason: AppointmentReason;
+    notes?: string;
     token: number;
   } | null>(null);
 
@@ -236,6 +245,9 @@ export default function App() {
           onFiltersChange={setFilters}
           onSelectProduct={(product, color) => setConfiguringProduct({ product, color })}
           onQuickAddProduct={handleQuickAddProduct}
+          onOpenTryOn={(product, color) =>
+            setTryOnSession({ open: true, product, color })
+          }
         />
 
         <MirrorPovScroll
@@ -279,6 +291,29 @@ export default function App() {
             addItemToCart(configuredItem);
             setConfiguringProduct(null);
             setCartOpen(true);
+          }}
+        />
+      )}
+
+      {tryOnSession.open && (
+        <VirtualTryOnModal
+          lang={lang}
+          products={PRODUCTS}
+          initialProduct={tryOnSession.product ?? null}
+          initialColor={tryOnSession.color ?? null}
+          onClose={() => setTryOnSession({ open: false })}
+          onConfigureLenses={(product, color) => {
+            setTryOnSession({ open: false });
+            setConfiguringProduct({ product, color });
+          }}
+          onBookInStoreTryOn={(product, color, faceShape) => {
+            setTryOnSession({ open: false });
+            setRequestedBookingReason({
+              reason: 'frame_styling',
+              notes: buildTryOnBookingNote({ product, color, faceShape, lang }),
+              token: Date.now(),
+            });
+            scrollToId('rendez-vous');
           }}
         />
       )}

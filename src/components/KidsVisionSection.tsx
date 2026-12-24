@@ -30,9 +30,9 @@ export const KidsVisionSection: React.FC<KidsVisionSectionProps> = ({
     <section
       id="espace-enfants"
       aria-labelledby="kids-vision-heading"
-      className="scroll-mt-20 bg-white py-14 lg:py-20 border-b border-[#E6E4DF]"
+      className="scroll-mt-20 bg-white py-12 lg:py-20 border-b border-[#E6E4DF]"
     >
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12">
         <ScrollReveal>
           <div className="rounded-[20px] bg-gradient-to-br from-[#EAF6FE] via-[#FFFDF2] to-[#FEF5DC] border border-[#D7EAF7] p-6 sm:p-8 lg:p-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">

@@ -1,6 +1,6 @@
 {
   "name": "BENDOUBAJ OPTIC & OPTOMETRY",
   "description": "Boutique d'optique et d'optométrie à Chichaoua, Maroc, dirigée par Zayneb Bendoubaj. Montures optiques, solaires, verres certifiés sur-mesure et prise de rendez-vous en ligne.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["camera"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

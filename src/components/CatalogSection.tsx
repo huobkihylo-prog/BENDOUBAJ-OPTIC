@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, RotateCcw, Sparkles } from 'lucide-react';
+import { Camera, ChevronDown, ChevronUp, RotateCcw, Sparkles } from 'lucide-react';
 import type {
   CatalogFilters,
   ColorOption,
@@ -21,6 +21,7 @@ interface CatalogSectionProps {
   onFiltersChange: (next: CatalogFilters) => void;
   onSelectProduct: (product: Product, selectedColor: ColorOption) => void;
   onQuickAddProduct: (product: Product, selectedColor: ColorOption) => void;
+  onOpenTryOn: (product?: Product, selectedColor?: ColorOption) => void;
 }
 
 const PRIMARY_CATEGORIES: Array<ProductCategory | 'all'> = [
@@ -48,8 +49,17 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
   onFiltersChange,
   onSelectProduct,
   onQuickAddProduct,
+  onOpenTryOn,
 }) => {
   const t = TRANSLATIONS[lang].catalog;
+  const tryOnCtaLabel =
+    lang === 'ar'
+      ? 'التجربة الافتراضية الذكية'
+      : lang === 'en'
+        ? 'AI Virtual Try-On'
+        : 'Essayage Virtuel IA';
+  const cardTryLabel =
+    lang === 'ar' ? 'جرّب' : lang === 'en' ? 'Try On' : 'Essayer';
   const [selectedCardColors, setSelectedCardColors] = useState<Record<string, string>>({});
   const [morphologyOpen, setMorphologyOpen] = useState(false);
 
@@ -83,28 +93,40 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
   };
 
   return (
-    <section id="catalogue" className="scroll-mt-20 bg-white py-16 lg:py-24 border-b border-[#E6E4DF]">
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
-        {/* Editorial Heading matching Maquette 3 */}
-        <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <h2 className="font-display text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium text-[#14171A] leading-[1.1]">
+    <section id="catalogue" className="scroll-mt-20 bg-white py-12 lg:py-22 border-b border-[#E6E4DF]">
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12">
+        {/* Editorial Heading + AI Virtual Try-On Entry */}
+        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <h2 className="font-display text-[clamp(2rem,3.6vw,3.1rem)] font-medium text-[#14171A] leading-[1.1]">
             {t.sectionTitle}
           </h2>
 
-          <button
-            type="button"
-            onClick={() => setMorphologyOpen((prev) => !prev)}
-            aria-expanded={morphologyOpen}
-            className="inline-flex items-center gap-2 text-[13px] font-medium text-[#5A626A] hover:text-[#0F8B80] transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap shrink-0"
-          >
-            <Sparkles className="w-4 h-4 text-[#C5A56A]" strokeWidth={1.5} />
-            <span>{morphologyOpen ? t.morphology.toggleClose : t.morphology.toggleOpen}</span>
-            {morphologyOpen ? (
-              <ChevronUp className="w-4 h-4" strokeWidth={1.5} />
-            ) : (
-              <ChevronDown className="w-4 h-4" strokeWidth={1.5} />
-            )}
-          </button>
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 self-start md:self-auto">
+            <button
+              type="button"
+              onClick={() => onOpenTryOn()}
+              data-testid="open-virtual-tryon-btn"
+              className="min-h-[42px] px-4.5 py-2 rounded-full bg-[#14171A] hover:bg-[#0F8B80] text-white text-[13px] font-medium inline-flex items-center gap-2 transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Camera className="w-4 h-4 text-[#C5A56A]" strokeWidth={1.6} />
+              <span>{tryOnCtaLabel}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMorphologyOpen((prev) => !prev)}
+              aria-expanded={morphologyOpen}
+              className="inline-flex items-center gap-2 text-[13px] font-medium text-[#5A626A] hover:text-[#0F8B80] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Sparkles className="w-4 h-4 text-[#C5A56A]" strokeWidth={1.5} />
+              <span>{morphologyOpen ? t.morphology.toggleClose : t.morphology.toggleOpen}</span>
+              {morphologyOpen ? (
+                <ChevronUp className="w-4 h-4" strokeWidth={1.5} />
+              ) : (
+                <ChevronDown className="w-4 h-4" strokeWidth={1.5} />
+              )}
+            </button>
+          </div>
         </ScrollReveal>
 
         {/* Clean Category Pills + Quick Genre/Forme Filters on One Balanced Row (Maquette 3) */}
@@ -338,23 +360,37 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
                       </div>
                     </div>
 
-                    {/* Price in DH (left) + White Pill "Choisir" CTA (right) */}
-                    <div className="flex items-center justify-between gap-3 pt-1">
+                    {/* Price in DH (left) + Try-On & Choisir CTAs (right) */}
+                    <div className="flex items-center justify-between gap-2 pt-1">
                       <p className="text-[16px] font-semibold text-[#14171A] tabular-price whitespace-nowrap">
                         {formatPriceDh(product.priceDh, lang)}
                       </p>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          isConfigurableFrame
-                            ? onSelectProduct(product, activeColor)
-                            : onQuickAddProduct(product, activeColor)
-                        }
-                        className="min-h-[38px] px-5 py-1.5 rounded-full bg-white border border-[#E6E4DF] text-[#14171A] group-hover:border-[#0F8B80] hover:bg-[#0F8B80] hover:border-[#0F8B80] hover:text-white text-[13px] font-medium transition-colors duration-250 cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        {isConfigurableFrame ? t.chooseBtn : t.quickAddBtn}
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {isConfigurableFrame && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenTryOn(product, activeColor)}
+                            aria-label={`${cardTryLabel} ${product.name[lang]}`}
+                            className="min-h-[38px] px-3 py-1.5 rounded-full bg-white border border-[#E6E4DF] hover:border-[#14171A] hover:text-[#14171A] text-[#5A626A] text-[12.5px] font-medium inline-flex items-center gap-1.5 transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            <Camera className="w-3.5 h-3.5 text-[#C5A56A] shrink-0" strokeWidth={1.6} />
+                            <span>{cardTryLabel}</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            isConfigurableFrame
+                              ? onSelectProduct(product, activeColor)
+                              : onQuickAddProduct(product, activeColor)
+                          }
+                          className="min-h-[38px] px-4.5 py-1.5 rounded-full bg-white border border-[#E6E4DF] text-[#14171A] group-hover:border-[#0F8B80] hover:bg-[#0F8B80] hover:border-[#0F8B80] hover:text-white text-[13px] font-medium transition-colors duration-250 cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          {isConfigurableFrame ? t.chooseBtn : t.quickAddBtn}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </article>

@@ -30,8 +30,8 @@ export const LocationAndFooter: React.FC<LocationAndFooterProps> = ({ lang, onCh
   return (
     <>
       {/* SECTION: NOUS TROUVER (AVEC CARTE GOOGLE MAPS DIRECTEMENT VISIBLE) */}
-      <section id="localisation" className="scroll-mt-20 bg-[#F7F6F2] py-16 lg:py-24 border-b border-[#E6E4DF]">
-        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+      <section id="localisation" className="scroll-mt-20 bg-[#F7F6F2] py-12 lg:py-22 border-b border-[#E6E4DF]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             {/* Store Details Column */}
             <ScrollReveal className="lg:col-span-5 flex flex-col justify-between gap-8">

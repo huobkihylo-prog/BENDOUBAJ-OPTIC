@@ -44,9 +44,9 @@ export const GoogleReviewsSection: React.FC<GoogleReviewsSectionProps> = ({ lang
     <section
       id="avis"
       aria-labelledby="google-reviews-heading"
-      className="scroll-mt-20 bg-white py-16 lg:py-24 border-b border-[#E6E4DF]"
+      className="scroll-mt-20 bg-white py-12 lg:py-22 border-b border-[#E6E4DF]"
     >
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12">
         {/* Minimalist Header with Google 5-Star Summary + Direct Google Review CTA */}
         <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>

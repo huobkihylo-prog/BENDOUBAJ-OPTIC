@@ -26,7 +26,7 @@ import { ScrollReveal } from './ScrollReveal';
 
 interface BoutiqueAndBookingSectionProps {
   lang: Language;
-  requestedReason?: { reason: AppointmentReason; token: number } | null;
+  requestedReason?: { reason: AppointmentReason; notes?: string; token: number } | null;
 }
 
 const REASONS: Array<{
@@ -111,6 +111,7 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
     setForm((prev) => ({
       ...prev,
       reason: requestedReason.reason,
+      notes: requestedReason.notes !== undefined ? requestedReason.notes : prev.notes,
     }));
   }, [requestedReason]);
 
@@ -182,8 +183,8 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
   }, [selectedDayAvailability.afternoonSlots, showAllSlots]);
 
   return (
-    <section id="boutique" className="scroll-mt-20 bg-white py-16 lg:py-24 border-b border-[#E6E4DF]">
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+    <section id="boutique" className="scroll-mt-20 bg-white py-12 lg:py-22 border-b border-[#E6E4DF]">
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12">
         {/* Exact 2-Column Split matching Maquette 4 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* LEFT COLUMN: Real Optometry Space Photo + Zayneb Bendoubaj Profile & Exact Hours */}
@@ -526,6 +527,28 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
                         </p>
                       )}
                     </div>
+                  </div>
+
+                  {/* Optional Note / Desired Frame from Virtual Try-On */}
+                  <div>
+                    <label
+                      htmlFor="rdv-notes"
+                      className="block text-[12px] font-medium text-[#5A626A] mb-1.5"
+                    >
+                      {tr.notesLabel}
+                    </label>
+                    <input
+                      id="rdv-notes"
+                      type="text"
+                      value={form.notes}
+                      onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+                      placeholder={tr.notesPlaceholder}
+                      className={`w-full min-h-[46px] px-4 py-2.5 rounded-[12px] border text-[14px] text-[#14171A] placeholder:text-[#8C949C] focus:border-[#0F8B80] focus:outline-none transition-colors ${
+                        form.notes.trim().length > 0
+                          ? 'border-[#0F8B80]/55 bg-[#E8F6F4]/45'
+                          : 'border-[#E6E4DF] bg-white'
+                      }`}
+                    />
                   </div>
 
                   {submitFailedBooking && (
