@@ -9,7 +9,7 @@ import type {
   ProductCategory,
 } from './types/store';
 import { PRODUCTS } from './data/products';
-import { calculateCartTotals } from './utils/storeLogic';
+import { calculateCartTotals, sanitizeStoredCartItems } from './utils/storeLogic';
 import { buildTryOnBookingNote } from './utils/tryOnLogic';
 import { applyDocumentSeoMeta } from './utils/seo';
 import { LanguageSplash } from './components/LanguageSplash';
@@ -63,7 +63,7 @@ export default function App() {
       const raw = window.localStorage.getItem(STORAGE_CART_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
+        return sanitizeStoredCartItems(parsed);
       }
     } catch {
       // ignore invalid JSON

@@ -267,9 +267,37 @@ export function readCachedNews(
     if (nowMs - parsed.cachedAt > NEWS_CACHE_TTL_MS) {
       return null;
     }
+
+    const safeArticles: NewsArticle[] = [];
+    for (const entry of parsed.articles.slice(0, 12)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const item = entry as Partial<NewsArticle>;
+      if (
+        typeof item.id !== 'string' ||
+        typeof item.title !== 'string' ||
+        typeof item.source !== 'string' ||
+        typeof item.url !== 'string' ||
+        !isSafeExternalHttpUrl(item.url)
+      ) {
+        continue;
+      }
+      safeArticles.push({
+        id: item.id.slice(0, 80),
+        title: stripHtmlToText(item.title).slice(0, 240),
+        snippet: typeof item.snippet === 'string' ? stripHtmlToText(item.snippet).slice(0, 200) : '',
+        source: stripHtmlToText(item.source).slice(0, 80),
+        url: item.url.trim(),
+        pubDate: typeof item.pubDate === 'string' ? item.pubDate.slice(0, 48) : '',
+      });
+    }
+
+    if (safeArticles.length === 0) {
+      return null;
+    }
+
     return {
       cachedAt: parsed.cachedAt,
-      articles: parsed.articles,
+      articles: safeArticles,
     };
   } catch {
     return null;

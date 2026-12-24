@@ -4,6 +4,7 @@ import {
   buildRss2JsonUrl,
   extractHeadlineAndSource,
   formatNewsDate,
+  getNewsCacheKey,
   GOOGLE_NEWS_RSS_URLS,
   isSafeExternalHttpUrl,
   NEWS_CACHE_TTL_MS,
@@ -132,6 +133,42 @@ test('per-language 2-hour cache returns fresh entries and expires after TTL', ()
   // Past 2 hours -> expired
   const expired = readCachedNews('fr', storage, t0 + NEWS_CACHE_TTL_MS + 1000);
   assert.equal(expired, null);
+});
+
+test('readCachedNews drops tampered localStorage entries with javascript: URLs and strips HTML', () => {
+  const storage = createMemoryStorage();
+  const t0 = 1_700_000_000_000;
+  storage.setItem(
+    getNewsCacheKey('fr'),
+    JSON.stringify({
+      cachedAt: t0,
+      articles: [
+        {
+          id: 'evil-1',
+          title: '<img src=x onerror=alert(1)> Bad',
+          snippet: 'Malicious',
+          source: 'Evil',
+          url: 'javascript:alert(1)',
+          pubDate: '2026-12-10 10:00:00',
+        },
+        {
+          id: 'safe-1',
+          title: '<b>Santé visuelle</b>',
+          snippet: '<script>x()</script>Conseils optiques',
+          source: 'Optic News',
+          url: 'https://example.com/safe-article',
+          pubDate: '2026-12-10 10:00:00',
+        },
+      ],
+    })
+  );
+
+  const parsed = readCachedNews('fr', storage, t0 + 5000);
+  assert.ok(parsed);
+  assert.equal(parsed.articles.length, 1);
+  assert.equal(parsed.articles[0].url, 'https://example.com/safe-article');
+  assert.equal(parsed.articles[0].title, 'Santé visuelle');
+  assert.ok(!parsed.articles[0].snippet.includes('<script'));
 });
 
 test('formatNewsDate handles rss2json UTC timestamp cleanly across FR, AR, and EN', () => {

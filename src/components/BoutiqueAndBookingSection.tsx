@@ -15,7 +15,10 @@ import {
   getAppointmentReasonLabel,
   getAvailableSlotsForDate,
   getUpcomingDates,
+  INPUT_LIMITS,
   parseLocalDateIso,
+  sanitizePhoneInput,
+  sanitizeTextInput,
   STORE_PHONE_LOCAL,
   validateAppointmentForm,
   WHATSAPP_NUMBER_INTL,
@@ -150,6 +153,9 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
     const booking: AppointmentConfirmation = {
       bookingCode: generateReferenceCode('RDV'),
       ...form,
+      fullName: sanitizeTextInput(form.fullName, INPUT_LIMITS.fullName),
+      phone: sanitizePhoneInput(form.phone),
+      notes: sanitizeTextInput(form.notes, INPUT_LIMITS.note),
     };
 
     setIsSubmitting(true);
@@ -493,6 +499,7 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
                         id="rdv-name"
                         type="text"
                         required
+                        maxLength={INPUT_LIMITS.fullName}
                         value={form.fullName}
                         onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
                         placeholder="Ex : Nadia Benali"
@@ -516,6 +523,7 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
                         id="rdv-phone"
                         type="tel"
                         required
+                        maxLength={INPUT_LIMITS.phone}
                         value={form.phone}
                         onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                         placeholder="0708034927"
@@ -540,6 +548,7 @@ export const BoutiqueAndBookingSection: React.FC<BoutiqueAndBookingSectionProps>
                     <input
                       id="rdv-notes"
                       type="text"
+                      maxLength={INPUT_LIMITS.note}
                       value={form.notes}
                       onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                       placeholder={tr.notesPlaceholder}

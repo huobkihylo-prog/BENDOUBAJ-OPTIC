@@ -247,6 +247,7 @@ export const Header: React.FC<HeaderProps> = ({
               />
               <input
                 type="search"
+                maxLength={100}
                 value={searchQuery}
                 onChange={(e) => {
                   onSearchChange(e.target.value);

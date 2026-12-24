@@ -13,6 +13,67 @@ const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ALLOWED_LANGS = new Set(['fr', 'ar', 'en']);
 const ALLOWED_CATEGORIES = new Set(['all', 'optical', 'sunglasses']);
 const MAX_BASE64_LENGTH = 8_500_000;
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_FROM_NAME = 'Boutique BENDOUBAJ Optic';
+
+interface RateLimitBucket {
+  count: number;
+  resetAt: number;
+}
+
+const rateLimitStore = new Map<string, RateLimitBucket>();
+
+function isRateLimited(key: string, maxRequests: number, windowMs: number): boolean {
+  const now = Date.now();
+  if (rateLimitStore.size > 2000) {
+    for (const [k, v] of rateLimitStore.entries()) {
+      if (v.resetAt <= now) rateLimitStore.delete(k);
+    }
+  }
+  const existing = rateLimitStore.get(key);
+  if (!existing || existing.resetAt <= now) {
+    rateLimitStore.set(key, { count: 1, resetAt: now + windowMs });
+    return false;
+  }
+  if (existing.count >= maxRequests) {
+    return true;
+  }
+  existing.count += 1;
+  return false;
+}
+
+function getClientIp(req: express.Request): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    return forwarded.split(',')[0].trim().slice(0, 64);
+  }
+  return (req.socket?.remoteAddress || 'unknown').slice(0, 64);
+}
+
+function sanitizeSingleLine(raw: unknown, maxLen: number): string {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/[<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function sanitizeMultiLine(raw: unknown, maxLen: number): string {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replace(/[<>]/g, '')
+    .replace(/\r\n?/g, '\n')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function isValidPhone(raw: string): boolean {
+  const cleaned = raw.replace(/[\s\-().]/g, '');
+  return /^(\+?\d{9,15})$/.test(cleaned);
+}
 
 interface WearableCatalogMeta {
   id: string;
@@ -229,14 +290,167 @@ function getGeminiClient(): GoogleGenAI | null {
 
 function createApp() {
   const app = express();
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+    next();
+  });
   app.use(express.json({ limit: '10mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, stylistConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()) });
+    res.json({
+      ok: true,
+      stylistConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+      formServiceConfigured: Boolean(process.env.WEB3FORMS_ACCESS_KEY?.trim()),
+    });
+  });
+
+  app.post('/api/submit-form', async (req, res) => {
+    try {
+      const ip = getClientIp(req);
+      if (isRateLimited(`form:${ip}`, 15, 10 * 60 * 1000)) {
+        res.status(429).json({
+          ok: false,
+          error: 'Too many submissions. Please wait a few minutes or contact us on WhatsApp.',
+        });
+        return;
+      }
+
+      const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<
+        string,
+        unknown
+      >;
+
+      // Silent drop for spam honeypot hits
+      if (body.botcheck === true) {
+        res.json({ ok: true, message: 'Accepted' });
+        return;
+      }
+
+      const formType = body.formType === 'order' || body.formType === 'appointment' ? body.formType : null;
+      if (!formType) {
+        res.status(400).json({ ok: false, error: 'Invalid form submission type.' });
+        return;
+      }
+
+      const accessKey = process.env.WEB3FORMS_ACCESS_KEY?.trim();
+      if (!accessKey) {
+        res.status(503).json({
+          ok: false,
+          error: 'Email notification service is not configured on the server.',
+        });
+        return;
+      }
+
+      const clientName = sanitizeSingleLine(body.Client, 80);
+      const phone = sanitizeSingleLine(body.Telephone, 24);
+      const subject = sanitizeSingleLine(body.subject, 160);
+      const note = sanitizeSingleLine(body.Note_Client, 320) || 'Aucune';
+
+      if (clientName.length < 2 || !isValidPhone(phone) || !subject) {
+        res.status(400).json({ ok: false, error: 'Missing or invalid contact fields.' });
+        return;
+      }
+
+      const forwardPayload: Record<string, string | boolean> = {
+        access_key: accessKey,
+        from_name: WEB3FORMS_FROM_NAME,
+        subject,
+        botcheck: false,
+        Client: clientName,
+        Telephone: phone,
+        Note_Client: note,
+      };
+
+      if (formType === 'order') {
+        const orderNum = sanitizeSingleLine(body.Numero_Commande, 32);
+        const city = sanitizeSingleLine(body.Ville, 80);
+        const address = sanitizeSingleLine(body.Adresse, 220);
+        const paymentMode = sanitizeSingleLine(body.Mode_Paiement, 80);
+        const itemsText = sanitizeMultiLine(body.Produits_Commandes, 3500);
+        const totalText = sanitizeSingleLine(body.Total_A_Payer, 40);
+
+        if (!orderNum || !itemsText || !totalText) {
+          res.status(400).json({ ok: false, error: 'Incomplete order details.' });
+          return;
+        }
+
+        forwardPayload.Numero_Commande = orderNum;
+        forwardPayload.Ville = city || 'Chichaoua';
+        forwardPayload.Adresse = address || 'Retrait en boutique';
+        forwardPayload.Mode_Paiement = paymentMode || 'Paiement à la livraison';
+        forwardPayload.Produits_Commandes = itemsText;
+        forwardPayload.Total_A_Payer = totalText;
+      } else {
+        const bookingCode = sanitizeSingleLine(body.Numero_Rendez_Vous, 32);
+        const motif = sanitizeSingleLine(body.Motif, 80);
+        const dateIso = sanitizeSingleLine(body.Date, 20);
+        const timeSlot = sanitizeSingleLine(body.Heure, 16);
+
+        if (!bookingCode || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso) || !/^\d{2}:\d{2}$/.test(timeSlot)) {
+          res.status(400).json({ ok: false, error: 'Invalid appointment date or time.' });
+          return;
+        }
+
+        forwardPayload.Numero_Rendez_Vous = bookingCode;
+        forwardPayload.Motif = motif || 'Examen de la vue';
+        forwardPayload.Date = dateIso;
+        forwardPayload.Heure = timeSlot;
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      try {
+        const upstream = await fetch(WEB3FORMS_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(forwardPayload),
+          signal: controller.signal,
+        });
+
+        let data: { success?: boolean; message?: string } | null = null;
+        try {
+          data = (await upstream.json()) as { success?: boolean; message?: string };
+        } catch {
+          data = null;
+        }
+
+        if (upstream.ok && data?.success === true) {
+          res.json({ ok: true, message: 'Submitted' });
+          return;
+        }
+
+        res.status(502).json({
+          ok: false,
+          error: 'Notification service rejected the request.',
+        });
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    } catch {
+      res.status(500).json({
+        ok: false,
+        error: 'Unable to forward notification right now.',
+      });
+    }
   });
 
   app.post('/api/stylist-analyze', async (req, res) => {
     try {
+      const ip = getClientIp(req);
+      if (isRateLimited(`stylist:${ip}`, 20, 10 * 60 * 1000)) {
+        res.status(429).json({
+          errorCode: 'rate_limited',
+          error: 'AI stylist is busy right now. Please wait a moment and try again.',
+        });
+        return;
+      }
+
       const body = req.body as {
         imageBase64?: unknown;
         mimeType?: unknown;
@@ -371,7 +585,7 @@ function createApp() {
         return;
       }
 
-      console.error('[stylist-analyze] Error:', message);
+      console.error('[stylist-analyze] Upstream analysis request failed');
       res.status(500).json({
         errorCode: 'upstream_error',
         error: 'Unable to analyze portrait right now. You can still try frames manually below.',
@@ -410,12 +624,9 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Bendoubaj Optic server running on http://0.0.0.0:${PORT}`);
-  });
+  app.listen(PORT, '0.0.0.0');
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
+startServer().catch(() => {
   process.exit(1);
 });

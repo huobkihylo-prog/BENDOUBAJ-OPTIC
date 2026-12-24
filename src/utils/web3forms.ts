@@ -5,15 +5,18 @@ import type {
 } from '../types/store';
 import {
   getAppointmentReasonLabel,
+  INPUT_LIMITS,
   PRESCRIPTION_LENS_OPTIONS,
+  sanitizeFileName,
+  sanitizePhoneInput,
+  sanitizeTextInput,
 } from './storeLogic';
 
-export const WEB3FORMS_ACCESS_KEY = 'a5e7dbf6-f845-4e12-a940-22890d5f1287';
-export const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+export const FORM_SUBMIT_ENDPOINT = '/api/submit-form';
 export const WEB3FORMS_FROM_NAME = 'Boutique BENDOUBAJ Optic';
 
 export interface OrderWeb3FormsPayload {
-  access_key: string;
+  formType: 'order';
   subject: string;
   from_name: string;
   botcheck: boolean;
@@ -29,7 +32,7 @@ export interface OrderWeb3FormsPayload {
 }
 
 export interface AppointmentWeb3FormsPayload {
-  access_key: string;
+  formType: 'appointment';
   subject: string;
   from_name: string;
   botcheck: boolean;
@@ -68,7 +71,8 @@ function getFrenchPrescriptionDetail(item: CartItem): string {
     return 'Examen de vue souhaité en boutique avec Zayneb Bendoubaj';
   }
   if (item.prescriptionFileName) {
-    return `Photo d’ordonnance à envoyer sur WhatsApp (fichier sélectionné : ${item.prescriptionFileName})`;
+    const cleanFile = sanitizeFileName(item.prescriptionFileName);
+    return `Photo d’ordonnance à envoyer sur WhatsApp (fichier sélectionné : ${cleanFile})`;
   }
   return 'Photo d’ordonnance à envoyer sur WhatsApp';
 }
@@ -76,8 +80,8 @@ function getFrenchPrescriptionDetail(item: CartItem): string {
 export function formatOrderItemsForEmail(items: CartItem[]): string {
   return items
     .map((item, idx) => {
-      const model = item.productName.fr;
-      const color = item.selectedColor.name.fr;
+      const model = sanitizeTextInput(item.productName.fr, 120);
+      const color = sanitizeTextInput(item.selectedColor.name.fr, 60);
       const lensOption = getFrenchLensOptionLabel(item);
       const prescription = getFrenchPrescriptionDetail(item);
       return `${idx + 1}. Modèle : ${model} | Couleur : ${color} | Verres : ${lensOption} | Ordonnance : ${prescription} | Quantité : ${item.quantity} | Prix unitaire : ${item.unitPriceDh} DH`;
@@ -89,28 +93,30 @@ export function buildOrderWeb3FormsPayload(
   order: OrderConfirmation,
   botcheck = false
 ): OrderWeb3FormsPayload {
-  const clientName = order.customer.fullName.trim();
+  const clientName = sanitizeTextInput(order.customer.fullName, INPUT_LIMITS.fullName);
   const isCod = order.customer.paymentMethod === 'cod';
   const paymentLabel = isCod
     ? 'Paiement à la livraison (Cash on Delivery)'
     : 'Retrait en boutique (Chichaoua)';
 
   return {
-    access_key: WEB3FORMS_ACCESS_KEY,
+    formType: 'order',
     subject: `Nouvelle Commande BENDOUBAJ Optic — ${clientName} (${order.totalDh} DH)`,
     from_name: WEB3FORMS_FROM_NAME,
     botcheck,
-    Numero_Commande: order.orderNumber,
+    Numero_Commande: sanitizeTextInput(order.orderNumber, 32),
     Client: clientName,
-    Telephone: order.customer.phone.trim(),
-    Ville: isCod ? order.customer.city.trim() : 'Chichaoua (Retrait en boutique)',
+    Telephone: sanitizePhoneInput(order.customer.phone),
+    Ville: isCod
+      ? sanitizeTextInput(order.customer.city, INPUT_LIMITS.city)
+      : 'Chichaoua (Retrait en boutique)',
     Adresse: isCod
-      ? order.customer.address.trim()
+      ? sanitizeTextInput(order.customer.address, INPUT_LIMITS.address)
       : 'Retrait en boutique — Avenue Ennahda, Bloc 1, Chichaoua',
     Mode_Paiement: paymentLabel,
     Produits_Commandes: formatOrderItemsForEmail(order.items),
     Total_A_Payer: `${order.totalDh} DH`,
-    Note_Client: order.customer.note.trim() || 'Aucune',
+    Note_Client: sanitizeTextInput(order.customer.note, INPUT_LIMITS.note) || 'Aucune',
   };
 }
 
@@ -118,21 +124,21 @@ export function buildAppointmentWeb3FormsPayload(
   booking: AppointmentConfirmation,
   botcheck = false
 ): AppointmentWeb3FormsPayload {
-  const clientName = booking.fullName.trim();
+  const clientName = sanitizeTextInput(booking.fullName, INPUT_LIMITS.fullName);
   const motif = getAppointmentReasonLabel(booking.reason, 'fr');
 
   return {
-    access_key: WEB3FORMS_ACCESS_KEY,
+    formType: 'appointment',
     subject: `Nouveau Rendez-vous BENDOUBAJ Optic — ${clientName} (${booking.dateIso} à ${booking.timeSlot})`,
     from_name: WEB3FORMS_FROM_NAME,
     botcheck,
-    Numero_Rendez_Vous: booking.bookingCode,
+    Numero_Rendez_Vous: sanitizeTextInput(booking.bookingCode, 32),
     Motif: motif,
-    Date: booking.dateIso,
-    Heure: booking.timeSlot,
+    Date: sanitizeTextInput(booking.dateIso, 20),
+    Heure: sanitizeTextInput(booking.timeSlot, 16),
     Client: clientName,
-    Telephone: booking.phone.trim(),
-    Note_Client: booking.notes.trim() || 'Aucune',
+    Telephone: sanitizePhoneInput(booking.phone),
+    Note_Client: sanitizeTextInput(booking.notes, INPUT_LIMITS.note) || 'Aucune',
   };
 }
 
@@ -140,35 +146,48 @@ export async function submitWeb3Form(
   payload: OrderWeb3FormsPayload | AppointmentWeb3FormsPayload,
   fetchImpl: typeof fetch = fetch
 ): Promise<Web3FormsSubmitResult> {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = controller ? globalThis.setTimeout(() => controller.abort(), 12000) : null;
+
   try {
-    const response = await fetchImpl(WEB3FORMS_ENDPOINT, {
+    const response = await fetchImpl(FORM_SUBMIT_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
       body: JSON.stringify(payload),
+      signal: controller?.signal,
     });
 
-    let data: { success?: boolean; message?: string } | null = null;
+    let data: { ok?: boolean; success?: boolean; message?: string; error?: string } | null = null;
     try {
-      data = (await response.json()) as { success?: boolean; message?: string };
+      data = (await response.json()) as {
+        ok?: boolean;
+        success?: boolean;
+        message?: string;
+        error?: string;
+      };
     } catch {
       data = null;
     }
 
-    if (response.ok && data?.success === true) {
+    if (response.ok && (data?.ok === true || data?.success === true)) {
       return { ok: true, message: data.message };
     }
 
     return {
       ok: false,
-      error: data?.message || `HTTP ${response.status}`,
+      error: data?.error || data?.message || `HTTP ${response.status}`,
     };
   } catch (err) {
     return {
       ok: false,
       error: err instanceof Error ? err.message : 'Network error',
     };
+  } finally {
+    if (timeoutId !== null) {
+      globalThis.clearTimeout(timeoutId);
+    }
   }
 }

@@ -25,6 +25,167 @@ export const COD_DELIVERY_FEE_DH = 35;
 
 export const NON_PRESCRIPTION_BLUE_LIGHT_PRICE_DH = 220;
 
+export const INPUT_LIMITS = {
+  fullName: 80,
+  phone: 24,
+  city: 60,
+  address: 200,
+  note: 300,
+  searchQuery: 100,
+  fileName: 120,
+} as const;
+
+export function sanitizeTextInput(raw: string, maxLen: number): string {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/[<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
+export function sanitizePhoneInput(raw: string): string {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replace(/[^\d+\-().\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, INPUT_LIMITS.phone);
+}
+
+export function sanitizeFileName(raw: string): string {
+  if (typeof raw !== 'string') return '';
+  const base = raw.split(/[\\/]/).pop() ?? '';
+  return base
+    .replace(/[\u0000-\u001F\u007F<>:"|?*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, INPUT_LIMITS.fileName);
+}
+
+export function isSafeAssetOrHttpUrl(rawUrl: unknown): boolean {
+  if (typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+const VALID_VISUAL_KINDS = new Set<string>([
+  'photo',
+  'svg-round',
+  'svg-square',
+  'svg-rectangular',
+  'svg-cat-eye',
+  'svg-aviator',
+  'svg-lens',
+  'svg-spray',
+  'svg-case',
+  'svg-cord',
+]);
+
+export function sanitizeStoredCartItems(raw: unknown): CartItem[] {
+  if (!Array.isArray(raw)) return [];
+  const validCategories = new Set(['optical', 'sunglasses', 'lenses', 'accessories']);
+  const sanitized: CartItem[] = [];
+
+  for (const entry of raw.slice(0, 30)) {
+    if (!entry || typeof entry !== 'object') continue;
+    const item = entry as Record<string, unknown>;
+    const cartItemId = sanitizeTextInput(String(item.cartItemId ?? ''), 180);
+    const productId = sanitizeTextInput(String(item.productId ?? ''), 80);
+    const category = String(item.category ?? '');
+    const quantity = Number(item.quantity);
+    const unitPriceDh = Number(item.unitPriceDh);
+    const basePriceDh = Number(item.basePriceDh);
+    const lensPriceDh = Number(item.lensPriceDh);
+
+    if (
+      !cartItemId ||
+      !productId ||
+      !validCategories.has(category) ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 20 ||
+      !Number.isFinite(unitPriceDh) ||
+      unitPriceDh < 0 ||
+      unitPriceDh > 50_000 ||
+      !Number.isFinite(basePriceDh) ||
+      basePriceDh < 0 ||
+      !Number.isFinite(lensPriceDh) ||
+      lensPriceDh < 0
+    ) {
+      continue;
+    }
+
+    const nameObj = item.productName as Record<string, unknown> | undefined;
+    const colorObj = item.selectedColor as Record<string, unknown> | undefined;
+    const colorNameObj = colorObj?.name as Record<string, unknown> | undefined;
+    if (!nameObj || !colorObj || !colorNameObj) continue;
+
+    const imageUrl = isSafeAssetOrHttpUrl(item.imageUrl)
+      ? String(item.imageUrl).trim()
+      : undefined;
+
+    sanitized.push({
+      cartItemId,
+      productId,
+      productName: {
+        fr: sanitizeTextInput(String(nameObj.fr ?? ''), 120),
+        ar: sanitizeTextInput(String(nameObj.ar ?? ''), 120),
+        en: sanitizeTextInput(String(nameObj.en ?? ''), 120),
+      },
+      category: category as CartItem['category'],
+      selectedColor: {
+        id: sanitizeTextInput(String(colorObj.id ?? ''), 40),
+        hex: /^#[0-9A-Fa-f]{3,8}$/.test(String(colorObj.hex ?? ''))
+          ? String(colorObj.hex)
+          : '#14171A',
+        name: {
+          fr: sanitizeTextInput(String(colorNameObj.fr ?? ''), 60),
+          ar: sanitizeTextInput(String(colorNameObj.ar ?? ''), 60),
+          en: sanitizeTextInput(String(colorNameObj.en ?? ''), 60),
+        },
+      },
+      unitPriceDh,
+      basePriceDh,
+      lensPriceDh,
+      quantity,
+      lensChoice:
+        item.lensChoice === 'frame_only' ||
+        item.lensChoice === 'non_prescription_blue' ||
+        item.lensChoice === 'prescription'
+          ? item.lensChoice
+          : undefined,
+      prescriptionLensType:
+        item.prescriptionLensType === 'single_vision' ||
+        item.prescriptionLensType === 'thinned' ||
+        item.prescriptionLensType === 'photochromic' ||
+        item.prescriptionLensType === 'prescription_sun' ||
+        item.prescriptionLensType === 'progressive'
+          ? item.prescriptionLensType
+          : undefined,
+      prescriptionFileName:
+        typeof item.prescriptionFileName === 'string' && item.prescriptionFileName.trim()
+          ? sanitizeFileName(item.prescriptionFileName)
+          : undefined,
+      wantsInStoreExam: Boolean(item.wantsInStoreExam),
+      visualKind: VALID_VISUAL_KINDS.has(String(item.visualKind ?? ''))
+        ? (item.visualKind as CartItem['visualKind'])
+        : 'photo',
+      imageUrl,
+    });
+  }
+
+  return sanitized;
+}
+
 export const PRESCRIPTION_LENS_OPTIONS: LensOptionMeta[] = [
   {
     id: 'single_vision',
@@ -419,12 +580,13 @@ export function validateCheckoutForm(
   lang: Language
 ): ValidationErrors {
   const errors: ValidationErrors = {};
-  if (form.fullName.trim().length < 2) {
+  const cleanName = sanitizeTextInput(form.fullName, INPUT_LIMITS.fullName + 1);
+  if (cleanName.length < 2 || form.fullName.trim().length > INPUT_LIMITS.fullName) {
     errors.fullName =
       lang === 'ar'
-        ? 'يرجى إدخال الاسم الكامل'
+        ? 'يرجى إدخال الاسم الكامل بشكل صحيح'
         : lang === 'en'
-          ? 'Please enter your full name'
+          ? 'Please enter a valid full name'
           : 'Veuillez indiquer votre nom complet';
   }
   if (!isValidMoroccanOrIntlPhone(form.phone)) {
@@ -436,7 +598,8 @@ export function validateCheckoutForm(
           : 'Veuillez saisir un numéro de téléphone / WhatsApp valide';
   }
   if (form.paymentMethod === 'cod') {
-    if (form.city.trim().length < 2) {
+    const cleanCity = sanitizeTextInput(form.city, INPUT_LIMITS.city + 1);
+    if (cleanCity.length < 2 || form.city.trim().length > INPUT_LIMITS.city) {
       errors.city =
         lang === 'ar'
           ? 'يرجى إدخال المدينة'
@@ -444,7 +607,8 @@ export function validateCheckoutForm(
             ? 'Please enter your city'
             : 'Veuillez indiquer votre ville';
     }
-    if (form.address.trim().length < 5) {
+    const cleanAddress = sanitizeTextInput(form.address, INPUT_LIMITS.address + 1);
+    if (cleanAddress.length < 5 || form.address.trim().length > INPUT_LIMITS.address) {
       errors.address =
         lang === 'ar'
           ? 'يرجى إدخال عنوان التوصيل الكامل'
@@ -479,12 +643,13 @@ export function validateAppointmentForm(
           ? 'Please select an available time slot'
           : 'Veuillez sélectionner un créneau horaire disponible';
   }
-  if (form.fullName.trim().length < 2) {
+  const cleanName = sanitizeTextInput(form.fullName, INPUT_LIMITS.fullName + 1);
+  if (cleanName.length < 2 || form.fullName.trim().length > INPUT_LIMITS.fullName) {
     errors.fullName =
       lang === 'ar'
-        ? 'يرجى إدخال الاسم الكامل'
+        ? 'يرجى إدخال الاسم الكامل بشكل صحيح'
         : lang === 'en'
-          ? 'Please enter your full name'
+          ? 'Please enter a valid full name'
           : 'Veuillez saisir votre nom complet';
   }
   if (!isValidMoroccanOrIntlPhone(form.phone)) {
@@ -577,6 +742,11 @@ export function getAppointmentReasonLabel(reason: AppointmentReason, lang: Langu
 
 export function buildOrderWhatsAppUrl(order: OrderConfirmation, lang: Language): string {
   const lines: string[] = [];
+  const safeName = sanitizeTextInput(order.customer.fullName, INPUT_LIMITS.fullName);
+  const safePhone = sanitizePhoneInput(order.customer.phone);
+  const safeCity = sanitizeTextInput(order.customer.city, INPUT_LIMITS.city);
+  const safeAddress = sanitizeTextInput(order.customer.address, INPUT_LIMITS.address);
+  const safeNote = sanitizeTextInput(order.customer.note, INPUT_LIMITS.note);
 
   if (lang === 'ar') {
     lines.push(`السلام عليكم BENDOUBAJ OPTIC & OPTOMETRY 🌿`);
@@ -593,14 +763,14 @@ export function buildOrderWhatsAppUrl(order: OrderConfirmation, lang: Language):
       `طريقة الدفع: ${order.customer.paymentMethod === 'cod' ? 'الدفع عند الاستلام (Cash on Delivery)' : 'الاستلام والدفع في المتجر بشيشاوة'}`
     );
     lines.push(`المجموع النهائي: ${order.totalDh} د.م.`);
-    lines.push(`الاسم: ${order.customer.fullName}`);
-    lines.push(`الهاتف: ${order.customer.phone}`);
+    lines.push(`الاسم: ${safeName}`);
+    lines.push(`الهاتف: ${safePhone}`);
     if (order.customer.paymentMethod === 'cod') {
-      lines.push(`المدينة: ${order.customer.city}`);
-      lines.push(`العنوان: ${order.customer.address}`);
+      lines.push(`المدينة: ${safeCity}`);
+      lines.push(`العنوان: ${safeAddress}`);
     }
-    if (order.customer.note.trim()) {
-      lines.push(`ملاحظة: ${order.customer.note.trim()}`);
+    if (safeNote) {
+      lines.push(`ملاحظة: ${safeNote}`);
     }
   } else if (lang === 'en') {
     lines.push(`Hello BENDOUBAJ OPTIC & OPTOMETRY,`);
@@ -617,14 +787,14 @@ export function buildOrderWhatsAppUrl(order: OrderConfirmation, lang: Language):
       `Payment: ${order.customer.paymentMethod === 'cod' ? 'Cash on Delivery' : 'In-store pickup & payment (Chichaoua)'}`
     );
     lines.push(`Total: ${order.totalDh} DH`);
-    lines.push(`Name: ${order.customer.fullName}`);
-    lines.push(`Phone: ${order.customer.phone}`);
+    lines.push(`Name: ${safeName}`);
+    lines.push(`Phone: ${safePhone}`);
     if (order.customer.paymentMethod === 'cod') {
-      lines.push(`City: ${order.customer.city}`);
-      lines.push(`Address: ${order.customer.address}`);
+      lines.push(`City: ${safeCity}`);
+      lines.push(`Address: ${safeAddress}`);
     }
-    if (order.customer.note.trim()) {
-      lines.push(`Note: ${order.customer.note.trim()}`);
+    if (safeNote) {
+      lines.push(`Note: ${safeNote}`);
     }
   } else {
     lines.push(`Bonjour BENDOUBAJ OPTIC & OPTOMETRY,`);
@@ -641,14 +811,14 @@ export function buildOrderWhatsAppUrl(order: OrderConfirmation, lang: Language):
       `Mode de paiement : ${order.customer.paymentMethod === 'cod' ? 'Paiement à la livraison (Cash on Delivery)' : 'Retrait et paiement en boutique à Chichaoua'}`
     );
     lines.push(`Total à régler : ${order.totalDh} DH`);
-    lines.push(`Client : ${order.customer.fullName}`);
-    lines.push(`Téléphone : ${order.customer.phone}`);
+    lines.push(`Client : ${safeName}`);
+    lines.push(`Téléphone : ${safePhone}`);
     if (order.customer.paymentMethod === 'cod') {
-      lines.push(`Ville : ${order.customer.city}`);
-      lines.push(`Adresse : ${order.customer.address}`);
+      lines.push(`Ville : ${safeCity}`);
+      lines.push(`Adresse : ${safeAddress}`);
     }
-    if (order.customer.note.trim()) {
-      lines.push(`Note : ${order.customer.note.trim()}`);
+    if (safeNote) {
+      lines.push(`Note : ${safeNote}`);
     }
   }
 
@@ -660,6 +830,9 @@ export function buildAppointmentWhatsAppUrl(
   lang: Language
 ): string {
   const reasonLabel = getAppointmentReasonLabel(booking.reason, lang);
+  const safeName = sanitizeTextInput(booking.fullName, INPUT_LIMITS.fullName);
+  const safePhone = sanitizePhoneInput(booking.phone);
+  const safeNotes = sanitizeTextInput(booking.notes, INPUT_LIMITS.note);
   const lines: string[] = [];
 
   if (lang === 'ar') {
@@ -668,27 +841,27 @@ export function buildAppointmentWhatsAppUrl(
     lines.push(`• الخدمة: ${reasonLabel}`);
     lines.push(`• التاريخ: ${booking.dateIso}`);
     lines.push(`• الساعة: ${booking.timeSlot}`);
-    lines.push(`• الاسم: ${booking.fullName}`);
-    lines.push(`• الهاتف: ${booking.phone}`);
-    if (booking.notes.trim()) lines.push(`• ملاحظة: ${booking.notes.trim()}`);
+    lines.push(`• الاسم: ${safeName}`);
+    lines.push(`• الهاتف: ${safePhone}`);
+    if (safeNotes) lines.push(`• ملاحظة: ${safeNotes}`);
   } else if (lang === 'en') {
     lines.push(`Hello Zayneb Bendoubaj (BENDOUBAJ OPTIC & OPTOMETRY),`);
     lines.push(`I would like to confirm my appointment (${booking.bookingCode}):`);
     lines.push(`• Service: ${reasonLabel}`);
     lines.push(`• Date: ${booking.dateIso}`);
     lines.push(`• Time: ${booking.timeSlot}`);
-    lines.push(`• Name: ${booking.fullName}`);
-    lines.push(`• Phone: ${booking.phone}`);
-    if (booking.notes.trim()) lines.push(`• Note: ${booking.notes.trim()}`);
+    lines.push(`• Name: ${safeName}`);
+    lines.push(`• Phone: ${safePhone}`);
+    if (safeNotes) lines.push(`• Note: ${safeNotes}`);
   } else {
     lines.push(`Bonjour Zayneb Bendoubaj (BENDOUBAJ OPTIC & OPTOMETRY),`);
     lines.push(`Je souhaite confirmer mon rendez-vous (${booking.bookingCode}) :`);
     lines.push(`• Motif : ${reasonLabel}`);
     lines.push(`• Date : ${booking.dateIso}`);
     lines.push(`• Créneau : ${booking.timeSlot}`);
-    lines.push(`• Nom : ${booking.fullName}`);
-    lines.push(`• Téléphone : ${booking.phone}`);
-    if (booking.notes.trim()) lines.push(`• Note : ${booking.notes.trim()}`);
+    lines.push(`• Nom : ${safeName}`);
+    lines.push(`• Téléphone : ${safePhone}`);
+    if (safeNotes) lines.push(`• Note : ${safeNotes}`);
   }
 
   return `https://wa.me/${WHATSAPP_NUMBER_INTL}?text=${encodeURIComponent(lines.join('\n'))}`;

@@ -14,6 +14,7 @@ import {
   formatPriceDh,
   NON_PRESCRIPTION_BLUE_LIGHT_PRICE_DH,
   PRESCRIPTION_LENS_OPTIONS,
+  sanitizeFileName,
 } from '../utils/storeLogic';
 import { ProductVisual } from './ProductVisual';
 
@@ -72,7 +73,22 @@ export const LensConfiguratorModal: React.FC<LensConfiguratorModalProps> = ({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setPrescriptionFileName(file.name);
+    const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
+    const maxBytes = 10 * 1024 * 1024;
+    if (!allowedTypes.has(file.type) || file.size > maxBytes) {
+      setStep2Error(
+        lang === 'ar'
+          ? 'يرجى اختيار ملف JPG أو PNG أو WebP أو PDF بحجم أقل من 10 ميغابايت.'
+          : lang === 'en'
+            ? 'Please select a JPG, PNG, WebP, or PDF file under 10 MB.'
+            : 'Veuillez choisir un fichier JPG, PNG, WebP ou PDF de moins de 10 Mo.'
+      );
+      e.target.value = '';
+      return;
+    }
+
+    const cleanName = sanitizeFileName(file.name) || 'ordonnance';
+    setPrescriptionFileName(cleanName);
     setStep2Error('');
     if (file.type.startsWith('image/')) {
       if (prescriptionPreviewUrl) URL.revokeObjectURL(prescriptionPreviewUrl);
@@ -388,7 +404,7 @@ export const LensConfiguratorModal: React.FC<LensConfiguratorModalProps> = ({
                   <label className="block rounded-[16px] border border-dashed border-[#C5A56A] hover:border-[#0F8B80] bg-[#F7F6F2] p-6 text-center cursor-pointer transition-colors">
                     <input
                       type="file"
-                      accept="image/*,.pdf"
+                      accept="image/jpeg,image/png,image/webp,application/pdf"
                       onChange={handleFileChange}
                       className="sr-only"
                     />

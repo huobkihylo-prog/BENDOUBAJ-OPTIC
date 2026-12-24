@@ -3,10 +3,9 @@ import assert from 'node:assert/strict';
 import {
   buildAppointmentWeb3FormsPayload,
   buildOrderWeb3FormsPayload,
+  FORM_SUBMIT_ENDPOINT,
   formatOrderItemsForEmail,
   submitWeb3Form,
-  WEB3FORMS_ACCESS_KEY,
-  WEB3FORMS_ENDPOINT,
 } from './web3forms';
 import type { AppointmentConfirmation, OrderConfirmation } from '../types/store';
 
@@ -88,9 +87,10 @@ test('formatOrderItemsForEmail includes model, color, lens option, prescription 
   assert.ok(lines[1].includes('Prix unitaire : 1280 DH'));
 });
 
-test('buildOrderWeb3FormsPayload builds exact required fields for COD and store pickup', () => {
+test('buildOrderWeb3FormsPayload builds exact required fields without exposing any secret key', () => {
   const codPayload = buildOrderWeb3FormsPayload(sampleOrder, false);
-  assert.equal(codPayload.access_key, WEB3FORMS_ACCESS_KEY);
+  assert.equal(codPayload.formType, 'order');
+  assert.equal('access_key' in codPayload, false);
   assert.equal(
     codPayload.subject,
     'Nouvelle Commande BENDOUBAJ Optic — Salma El Idrissi (3700 DH)'
@@ -115,33 +115,34 @@ test('buildOrderWeb3FormsPayload builds exact required fields for COD and store 
   assert.equal(pickupPayload.Note_Client, 'Aucune');
 });
 
-test('buildAppointmentWeb3FormsPayload builds exact subject and booking fields', () => {
+test('buildAppointmentWeb3FormsPayload builds exact subject, strips control/HTML chars, and omits access_key', () => {
   const booking: AppointmentConfirmation = {
     bookingCode: 'RDV-2026-3091',
     reason: 'eye_exam',
     dateIso: '2026-12-16',
     timeSlot: '10:30',
-    fullName: 'Nadia Benali',
+    fullName: 'Nadia\r\nBcc:evil@example.com <script>',
     phone: '0701122334',
-    notes: '',
+    notes: 'Test\u0000 note <b>bold</b>',
   };
 
   const payload = buildAppointmentWeb3FormsPayload(booking, false);
-  assert.equal(payload.access_key, WEB3FORMS_ACCESS_KEY);
-  assert.equal(
-    payload.subject,
-    'Nouveau Rendez-vous BENDOUBAJ Optic — Nadia Benali (2026-12-16 à 10:30)'
-  );
+  assert.equal(payload.formType, 'appointment');
+  assert.equal('access_key' in payload, false);
+  assert.ok(!payload.Client.includes('\r'));
+  assert.ok(!payload.Client.includes('\n'));
+  assert.ok(!payload.Client.includes('<'));
+  assert.ok(!payload.Note_Client.includes('\u0000'));
+  assert.ok(!payload.Note_Client.includes('<'));
   assert.equal(payload.from_name, 'Boutique BENDOUBAJ Optic');
   assert.equal(payload.botcheck, false);
   assert.equal(payload.Motif, 'Examen de la vue / Optométrie');
   assert.equal(payload.Date, '2026-12-16');
   assert.equal(payload.Heure, '10:30');
-  assert.equal(payload.Client, 'Nadia Benali');
   assert.equal(payload.Telephone, '0701122334');
 });
 
-test('submitWeb3Form returns ok only when HTTP is ok and JSON success === true', async () => {
+test('submitWeb3Form posts to relative /api/submit-form endpoint without any client key', async () => {
   const payload = buildOrderWeb3FormsPayload(sampleOrder);
   let capturedUrl = '';
   let capturedBody = '';
@@ -149,7 +150,7 @@ test('submitWeb3Form returns ok only when HTTP is ok and JSON success === true',
   const okFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     capturedUrl = String(input);
     capturedBody = String(init?.body ?? '');
-    return new Response(JSON.stringify({ success: true, message: 'Email sent' }), {
+    return new Response(JSON.stringify({ ok: true, message: 'Email sent' }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
@@ -157,11 +158,12 @@ test('submitWeb3Form returns ok only when HTTP is ok and JSON success === true',
 
   const successResult = await submitWeb3Form(payload, okFetch);
   assert.equal(successResult.ok, true);
-  assert.equal(capturedUrl, WEB3FORMS_ENDPOINT);
-  assert.ok(capturedBody.includes(WEB3FORMS_ACCESS_KEY));
+  assert.equal(capturedUrl, FORM_SUBMIT_ENDPOINT);
+  assert.equal(capturedUrl, '/api/submit-form');
+  assert.equal(capturedBody.includes('access_key'), false);
 
   const failApiFetch = (async () =>
-    new Response(JSON.stringify({ success: false, message: 'Invalid key' }), {
+    new Response(JSON.stringify({ ok: false, error: 'Validation failed' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
     })) as typeof fetch;

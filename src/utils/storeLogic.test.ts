@@ -9,7 +9,12 @@ import {
   filterProducts,
   getAvailableSlotsForDate,
   getBoutiqueOpenStatusFromParts,
+  INPUT_LIMITS,
+  isSafeAssetOrHttpUrl,
   NON_PRESCRIPTION_BLUE_LIGHT_PRICE_DH,
+  sanitizeFileName,
+  sanitizeStoredCartItems,
+  sanitizeTextInput,
   validateAppointmentForm,
   validateCheckoutForm,
   WHATSAPP_NUMBER_INTL,
@@ -210,4 +215,62 @@ test('WhatsApp order and appointment URLs target 212708034927 with encoded detai
   );
   assert.ok(waAppt.startsWith(`https://wa.me/${WHATSAPP_NUMBER_INTL}?text=`));
   assert.ok(decodeURIComponent(waAppt).includes('RDV-2026-1029'));
+});
+
+test('input sanitizers and stored cart hydration block tampered payloads, negative prices, and unsafe URLs', () => {
+  assert.equal(sanitizeTextInput('Salma\r\n<script>alert(1)</script>', 80), 'Salma scriptalert(1)/script');
+  assert.equal(sanitizeFileName('../../etc/passwd<img src=x>.pdf'), 'passwdimg src=x.pdf');
+  assert.equal(isSafeAssetOrHttpUrl('/images/frame.jpg'), true);
+  assert.equal(isSafeAssetOrHttpUrl('https://example.com/frame.jpg'), true);
+  assert.equal(isSafeAssetOrHttpUrl('javascript:alert(1)'), false);
+  assert.equal(isSafeAssetOrHttpUrl('//evil.example.com/x.png'), false);
+
+  const tamperedCart = [
+    {
+      cartItemId: 'bad-price',
+      productId: 'opt-atlas-round',
+      productName: { fr: 'Atlas', ar: 'أطلس', en: 'Atlas' },
+      category: 'optical',
+      selectedColor: { id: 'gold', hex: '#D4AF37', name: { fr: 'Or', ar: 'ذهبي', en: 'Gold' } },
+      unitPriceDh: -500,
+      basePriceDh: 790,
+      lensPriceDh: 0,
+      quantity: 1,
+      visualKind: 'photo',
+    },
+    {
+      cartItemId: 'ok-item',
+      productId: 'opt-atlas-round',
+      productName: { fr: 'Atlas <script>', ar: 'أطلس', en: 'Atlas' },
+      category: 'optical',
+      selectedColor: { id: 'gold', hex: '#D4AF37', name: { fr: 'Or', ar: 'ذهبي', en: 'Gold' } },
+      unitPriceDh: 790,
+      basePriceDh: 790,
+      lensPriceDh: 0,
+      quantity: 2,
+      imageUrl: 'javascript:alert(1)',
+      visualKind: 'photo',
+    },
+  ];
+
+  const hydrated = sanitizeStoredCartItems(tamperedCart);
+  assert.equal(hydrated.length, 1);
+  assert.equal(hydrated[0].cartItemId, 'ok-item');
+  assert.equal(hydrated[0].imageUrl, undefined);
+  assert.equal(hydrated[0].productName.fr.includes('<'), false);
+
+  const oversizedErrors = validateCheckoutForm(
+    {
+      fullName: 'A'.repeat(INPUT_LIMITS.fullName + 20),
+      phone: '0612345678',
+      city: 'C'.repeat(INPUT_LIMITS.city + 20),
+      address: 'B'.repeat(INPUT_LIMITS.address + 20),
+      note: '',
+      paymentMethod: 'cod',
+    },
+    'en'
+  );
+  assert.ok(oversizedErrors.fullName);
+  assert.ok(oversizedErrors.city);
+  assert.ok(oversizedErrors.address);
 });

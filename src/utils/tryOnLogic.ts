@@ -1,5 +1,5 @@
 import type { ColorOption, Language, Product } from '../types/store';
-import { formatPriceDh, WHATSAPP_NUMBER_INTL } from './storeLogic';
+import { formatPriceDh, INPUT_LIMITS, sanitizeTextInput, WHATSAPP_NUMBER_INTL } from './storeLogic';
 
 export type FaceShape = 'oval' | 'round' | 'square' | 'heart' | 'oblong';
 export type SkinUndertone = 'warm' | 'cool' | 'neutral';
@@ -362,6 +362,7 @@ export function buildTryOnWhatsAppUrl(params: {
   const { product, color, faceShape, stylistNote, lang } = params;
   const priceLabel = formatPriceDh(product.priceDh, lang);
   const shapeLabel = faceShape ? FACE_SHAPE_LABELS[faceShape][lang] : '';
+  const cleanStylistNote = stylistNote ? sanitizeTextInput(stylistNote, INPUT_LIMITS.note) : '';
   const lines: string[] = [];
 
   if (lang === 'ar') {
@@ -371,7 +372,7 @@ export function buildTryOnWhatsAppUrl(params: {
     lines.push(`• اللون المختار: ${color.name.ar}`);
     lines.push(`• السعر: ${priceLabel}`);
     if (shapeLabel) lines.push(`• شكل الوجه: ${shapeLabel}`);
-    if (stylistNote?.trim()) lines.push(`• ملاحظة المستشار: ${stylistNote.trim()}`);
+    if (cleanStylistNote) lines.push(`• ملاحظة المستشار: ${cleanStylistNote}`);
   } else if (lang === 'en') {
     lines.push('Hello Zayneb Bendoubaj (BENDOUBAJ OPTIC & OPTOMETRY),');
     lines.push('I just tried on this frame with the Virtual Try-On studio and would love your advice or an in-store fitting:');
@@ -379,7 +380,7 @@ export function buildTryOnWhatsAppUrl(params: {
     lines.push(`• Colorway: ${color.name.en}`);
     lines.push(`• Price: ${priceLabel}`);
     if (shapeLabel) lines.push(`• Face Profile: ${shapeLabel}`);
-    if (stylistNote?.trim()) lines.push(`• Stylist Note: ${stylistNote.trim()}`);
+    if (cleanStylistNote) lines.push(`• Stylist Note: ${cleanStylistNote}`);
   } else {
     lines.push('Bonjour Zayneb Bendoubaj (BENDOUBAJ OPTIC & OPTOMETRY),');
     lines.push("Je viens d'essayer cette monture via l'Essayage Virtuel sur votre site et je souhaite votre avis ou l'essayer en boutique :");
@@ -387,7 +388,7 @@ export function buildTryOnWhatsAppUrl(params: {
     lines.push(`• Coloris : ${color.name.fr}`);
     lines.push(`• Tarif : ${priceLabel}`);
     if (shapeLabel) lines.push(`• Morphologie : ${shapeLabel}`);
-    if (stylistNote?.trim()) lines.push(`• Conseil visagiste : ${stylistNote.trim()}`);
+    if (cleanStylistNote) lines.push(`• Conseil visagiste : ${cleanStylistNote}`);
   }
 
   return `https://wa.me/${WHATSAPP_NUMBER_INTL}?text=${encodeURIComponent(lines.join('\n'))}`;

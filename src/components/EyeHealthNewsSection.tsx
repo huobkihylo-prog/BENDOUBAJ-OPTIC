@@ -2,7 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Newspaper, RefreshCw } from 'lucide-react';
 import type { Language } from '../types/store';
 import { TRANSLATIONS } from '../data/translations';
-import { fetchEyeHealthNews, formatNewsDate, type NewsArticle } from '../utils/newsFeed';
+import {
+  fetchEyeHealthNews,
+  formatNewsDate,
+  isSafeExternalHttpUrl,
+  type NewsArticle,
+} from '../utils/newsFeed';
 import { ScrollReveal } from './ScrollReveal';
 
 interface EyeHealthNewsSectionProps {
@@ -167,6 +172,7 @@ export const EyeHealthNewsSection: React.FC<EyeHealthNewsSectionProps> = ({ lang
           >
             {articles.map((article, idx) => {
               const formattedDate = formatNewsDate(article.pubDate, lang);
+              const safeUrl = isSafeExternalHttpUrl(article.url) ? article.url : '#';
               return (
                 <ScrollReveal key={article.id} delayMs={(idx % 3) * 65} className="flex">
                   <article className="group w-full rounded-[16px] bg-[#F7F6F2] border border-[#E6E4DF] p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-all duration-300 hover:border-[#0F8B80]/45 hover:shadow-luxury">
@@ -189,7 +195,7 @@ export const EyeHealthNewsSection: React.FC<EyeHealthNewsSectionProps> = ({ lang
                       {/* Clamped 2-Line Headline Only (No Long Snippet) */}
                       <h3 className="mt-3 text-[14.5px] font-semibold text-[#14171A] leading-[1.42] line-clamp-2 group-hover:text-[#0B6E65] transition-colors">
                         <a
-                          href={article.url}
+                          href={safeUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8B80] rounded-sm"
@@ -202,7 +208,7 @@ export const EyeHealthNewsSection: React.FC<EyeHealthNewsSectionProps> = ({ lang
                     {/* Short Compact External Link ("Lire ↗" / "اقرأ ↗" / "Read ↗") */}
                     <div className="pt-3 border-t border-[#E6E4DF] flex items-center justify-between">
                       <a
-                        href={article.url}
+                        href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#0F8B80] hover:text-[#0B6E65] transition-colors"

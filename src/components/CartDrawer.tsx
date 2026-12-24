@@ -28,6 +28,9 @@ import {
   formatPriceDh,
   generateReferenceCode,
   getLensSummaryLabel,
+  INPUT_LIMITS,
+  sanitizePhoneInput,
+  sanitizeTextInput,
   validateCheckoutForm,
   type ValidationErrors,
 } from '../utils/storeLogic';
@@ -111,7 +114,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       subtotalDh: totals.subtotalDh,
       deliveryFeeDh: totals.deliveryFeeDh,
       totalDh: totals.totalDh,
-      customer: { ...form },
+      customer: {
+        ...form,
+        fullName: sanitizeTextInput(form.fullName, INPUT_LIMITS.fullName),
+        phone: sanitizePhoneInput(form.phone),
+        city: sanitizeTextInput(form.city, INPUT_LIMITS.city),
+        address: sanitizeTextInput(form.address, INPUT_LIMITS.address),
+        note: sanitizeTextInput(form.note, INPUT_LIMITS.note),
+      },
     };
 
     setIsSubmitting(true);
@@ -421,6 +431,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   id="cod-name"
                   type="text"
                   required
+                  maxLength={INPUT_LIMITS.fullName}
                   value={form.fullName}
                   onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
                   placeholder={t.fullNamePlaceholder}
@@ -444,6 +455,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   id="cod-phone"
                   type="tel"
                   required
+                  maxLength={INPUT_LIMITS.phone}
                   value={form.phone}
                   onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                   placeholder={t.phonePlaceholder}
@@ -469,6 +481,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       id="cod-city"
                       type="text"
                       required
+                      maxLength={INPUT_LIMITS.city}
                       value={form.city}
                       onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
                       placeholder={t.cityPlaceholder}
@@ -492,6 +505,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       id="cod-address"
                       rows={2}
                       required
+                      maxLength={INPUT_LIMITS.address}
                       value={form.address}
                       onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
                       placeholder={t.addressPlaceholder}
@@ -516,6 +530,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <input
                   id="cod-note"
                   type="text"
+                  maxLength={INPUT_LIMITS.note}
                   value={form.note}
                   onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
                   placeholder={t.notePlaceholder}
